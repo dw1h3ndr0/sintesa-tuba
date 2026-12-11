@@ -305,21 +305,30 @@
       <section id="panelRawdata" class="hidden space-y-5">
         <!-- INPUT & UPLOAD PANEL (VISIBLE FOR OPD & BPS) -->
         <div id="opdInputCard" class="hidden bg-white rounded-xl p-4 border-2 border-teal-200 shadow-sm space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-slate-100">
             <div>
               <span class="text-[10.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-teal-100 text-teal-800">Panel Input &amp; Sinkronisasi Data OPD (Live)</span>
-              <h2 class="text-sm font-bold text-[#1B365D] mt-1">Entri Massal (Spreadsheet Online) atau Unggah Excel Standar Dummy v2</h2>
-              <p class="text-xs text-slate-500">Isi seluruh komoditas langsung dalam 1 halaman atau unduh template Excel resmi instansi Anda, lalu simpan otomatis ke database.</p>
+              <h2 class="text-sm font-bold text-[#1B365D] mt-1">Input Data Sektoral — Tabel Entri Massal atau Unggah Excel Standar v2</h2>
+              <p class="text-xs text-slate-500">Pilih tahun dan metode input utama di sebelah kanan. Seluruh triwulan (TW 1–TW 4) dapat diisi atau diperbaiki langsung.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <select id="templateSelect" aria-label="Pilih Template Standar v2" class="text-xs font-semibold border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50 text-[#1B365D] focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
-              <button id="btnDownloadTemplate" type="button" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs px-3 py-1.5 rounded-lg shadow-sm transition cursor-pointer">
-                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
-                <span id="btnDownloadTemplateLabel">Unduh Template Excel</span>
-              </button>
-              <div class="inline-flex bg-slate-100 p-1 rounded-lg gap-1 text-xs">
-                <button id="btnModeGrid" type="button" class="px-3 py-1 rounded font-semibold bg-[#1B365D] text-white cursor-pointer">Tabel Entri Massal</button>
-                <button id="btnModeExcel" type="button" class="px-3 py-1 rounded font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer">Unggah Excel (.xlsx)</button>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <!-- DROPDOWN TAHUN (DEFAULT TAHUN BERJALAN) -->
+              <div class="flex items-center gap-1.5">
+                <label for="tahunInputSelect" class="text-[11px] font-bold text-slate-600">Tahun:</label>
+                <select id="tahunInputSelect" aria-label="Pilih Tahun Data" class="text-xs font-bold border border-slate-300 rounded-lg px-2.5 py-2 bg-white text-[#1B365D] focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+              </div>
+              <!-- DROPDOWN TEMPLATE OPD -->
+              <select id="templateSelect" aria-label="Pilih Template Standar v2" class="text-xs font-semibold border border-slate-300 rounded-lg px-2.5 py-2 bg-slate-50 text-[#1B365D] focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+              <!-- FITUR UTAMA (DOMINAN): TABEL ENTRI MASSAL vs UNGGAH EXCEL -->
+              <div class="inline-flex bg-slate-200/80 p-1 rounded-xl gap-1 text-xs border border-slate-300/70 shadow-inner">
+                <button id="btnModeGrid" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg font-bold bg-[#1B365D] text-white shadow-sm transition cursor-pointer">
+                  <i data-lucide="table-2" class="w-4 h-4"></i>
+                  <span>Tabel Entri Massal</span>
+                </button>
+                <button id="btnModeExcel" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg font-bold text-slate-700 hover:bg-white/80 transition cursor-pointer">
+                  <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                  <span>Unggah Excel (.xlsx)</span>
+                </button>
               </div>
             </div>
           </div>
@@ -331,8 +340,8 @@
               <input id="gridSearchInput" type="text" placeholder="Cari komoditas di tabel..." class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white w-52 focus:outline-none focus:ring-2 focus:ring-teal-500" />
             </div>
 
-            <div class="overflow-x-auto max-h-[420px] custom-scroll border border-slate-200 rounded-xl">
-              <table class="min-w-full text-xs text-left">
+            <div class="overflow-x-auto max-h-[450px] custom-scroll border border-slate-200 rounded-xl">
+              <table class="min-w-full text-xs text-left border-collapse">
                 <thead id="gridTableHead" class="bg-[#1B365D] text-white sticky top-0 z-10 text-[10.5px] uppercase"></thead>
                 <tbody id="gridTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
               </table>
@@ -342,7 +351,7 @@
             <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 class="text-xs font-bold text-amber-900">Catatan Fenomena Triwulan Berjalan (Bisa Lebih dari 1)</h3>
+                  <h3 class="text-xs font-bold text-amber-900">Catatan Fenomena Tahun <span class="lblTahunAktif">2026</span> (Bisa Lebih dari 1)</h3>
                   <p class="text-[11px] text-amber-800">Wajib tuliskan penjelasan fenomena terutama untuk komoditas dengan lonjakan QoQ &gt; &plusmn;30%.</p>
                 </div>
                 <button id="btnAddFenomena" type="button" class="inline-flex items-center gap-1 bg-amber-600 hover:bg-amber-700 text-white font-semibold text-[11px] px-2.5 py-1.5 rounded-lg transition cursor-pointer">
@@ -354,29 +363,34 @@
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <span id="gridDirtyInfo" class="text-[11px] text-slate-500">Isi atau ubah angka langsung di sel tabel di atas, lalu klik Simpan untuk sinkron ke Supabase.</span>
-              <button id="btnSaveGridAll" type="button" class="inline-flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs px-4 py-2 rounded-lg shadow-sm transition cursor-pointer">
+              <span id="gridDirtyInfo" class="text-[11px] text-slate-500">Isi atau ubah angka langsung di sel tabel (Tahun <strong class="lblTahunAktif">2026</strong>), lalu klik Simpan untuk sinkron ke Supabase.</span>
+              <button id="btnSaveGridAll" type="button" class="inline-flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs px-4 py-2.5 rounded-lg shadow-sm transition cursor-pointer">
                 <i data-lucide="save" class="w-4 h-4"></i>
                 <span>Simpan Semua Perubahan &amp; Kirim ke BPS</span>
               </button>
             </div>
           </div>
 
-          <!-- MODE B: UNGGAH FILE EXCEL (.xlsx) -->
+          <!-- MODE B: UNGGAH FILE EXCEL (.xlsx) — TOMBOL UNDUH TEMPLATE HANYA MUNCUL DI SINI & TAMPILAN SEDERHANA -->
           <div id="excelUploadPane" class="hidden space-y-3 text-xs">
-            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-emerald-900 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <strong>Langkah 1:</strong> Klik tombol hijau <strong>Unduh Template Excel</strong> di kanan atas agar format kolom, nama komoditas, dan ID TPPED 100% sesuai Standar Dummy v2.
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+              <div class="text-slate-600">
+                <span class="font-semibold text-slate-800">Belum punya format Excel tahun <span class="lblTahunAktif">2026</span>?</span>
+                Unduh template standar sesuai instansi Anda terlebih dahulu agar kolom produksi &amp; harga per triwulan terbaca otomatis.
               </div>
+              <button id="btnDownloadTemplate" type="button" class="inline-flex items-center gap-1.5 border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-medium text-xs px-3 py-1.5 rounded-lg transition cursor-pointer shrink-0">
+                <i data-lucide="download" class="w-3.5 h-3.5 text-slate-500"></i>
+                <span id="btnDownloadTemplateLabel">Unduh Template Excel</span>
+              </button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
               <div class="md:col-span-2">
-                <label for="excelFileInput" class="block font-bold text-slate-700 mb-1">Langkah 2: Pilih File Excel yang Sudah Diisi (.xlsx)</label>
-                <input id="excelFileInput" type="file" accept=".xlsx,.xls" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50" />
+                <label for="excelFileInput" class="block font-bold text-slate-700 mb-1">Pilih File Excel yang Sudah Diisi (.xlsx) — Tahun <span class="lblTahunAktif">2026</span></label>
+                <input id="excelFileInput" type="file" accept=".xlsx,.xls" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
               </div>
               <div>
-                <button id="btnSaveExcelPreview" type="button" disabled class="w-full bg-teal-600 hover:bg-teal-700 disabled:opacity-40 text-white font-bold py-2 px-3 rounded-lg transition cursor-pointer">
-                  Langkah 3: Simpan &amp; Kirim ke BPS
+                <button id="btnSaveExcelPreview" type="button" disabled class="w-full bg-teal-600 hover:bg-teal-700 disabled:opacity-40 text-white font-bold py-2 px-3 rounded-lg shadow-sm transition cursor-pointer">
+                  Simpan &amp; Kirim ke BPS
                 </button>
               </div>
             </div>
@@ -407,12 +421,13 @@
         <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-base font-bold text-[#1B365D]">Eksplorasi Grafik &amp; Detail Raw Data Aktual (Triwulan Berjalan 2026)</h2>
-              <p class="text-xs text-slate-500">Pilih <strong>ID TPPED</strong> dan <strong>Kelompok / Sub-Indikator</strong> untuk menampilkan grafik komoditas (Top 5 tertinggi atau seluruh komoditas) beserta tabel rincian lengkap.</p>
+              <h2 class="text-base font-bold text-[#1B365D]">Eksplorasi Grafik &amp; Detail Raw Data Aktual (Tahun <span class="lblTahunAktif">2026</span>)</h2>
+              <p class="text-xs text-slate-500">Pilih <strong>Tahun</strong>, <strong>ID TPPED</strong>, dan <strong>Kelompok / Sub-Indikator</strong> untuk menampilkan grafik komoditas (Top 5 tertinggi atau seluruh komoditas) beserta tabel rincian lengkap.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <select id="rawFilterIndikator" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2 font-semibold text-[#1B365D] max-w-[260px] focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
-              <select id="rawFilterKelompok" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2 font-semibold text-teal-800 max-w-[230px] focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+              <select id="rawFilterTahun" aria-label="Filter Tahun Eksplorasi" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2 font-bold text-[#1B365D] bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+              <select id="rawFilterIndikator" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2 font-semibold text-[#1B365D] max-w-[250px] focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+              <select id="rawFilterKelompok" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2 font-semibold text-teal-800 max-w-[220px] focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
               <div class="inline-flex bg-slate-100 p-1 rounded-lg gap-1 text-[11px]" id="rawChartLimitToggle">
                 <button data-limit="top5" type="button" class="rawlimit-btn px-2.5 py-1 rounded font-semibold bg-[#1B365D] text-white cursor-pointer">Top 5 Tertinggi</button>
                 <button data-limit="all" type="button" class="rawlimit-btn px-2.5 py-1 rounded font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer">Semua Komoditas</button>
@@ -422,7 +437,7 @@
 
           <div class="bg-slate-50/70 rounded-xl p-4 border border-slate-200">
             <div class="flex items-center justify-between mb-2 flex-wrap gap-2">
-              <h3 id="rawChartTitle" class="text-sm font-bold text-[#1B365D]">Grafik Seri Triwulanan 2026</h3>
+              <h3 id="rawChartTitle" class="text-sm font-bold text-[#1B365D]">Grafik Seri Triwulanan</h3>
               <span id="rawChartCount" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700">0 komoditas</span>
             </div>
             <div class="relative h-80"><canvas id="chartRawData"></canvas></div>
@@ -430,7 +445,7 @@
 
           <div class="overflow-x-auto custom-scroll border border-slate-200 rounded-xl">
             <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between flex-wrap gap-2">
-              <span class="text-xs font-bold text-[#1B365D]">Tabel Detail Lengkap Seluruh Komoditas (Sesuai Filter Terpilih)</span>
+              <span class="text-xs font-bold text-[#1B365D]">Tabel Detail Lengkap Seluruh Komoditas — Tahun <span class="lblTahunAktif">2026</span></span>
               <span id="rawDetailTableCount" class="text-[11px] text-slate-500">0 komoditas</span>
             </div>
             <table class="min-w-full text-xs text-left">
@@ -442,7 +457,7 @@
                   <th class="px-3 py-2.5 text-right">TW II</th>
                   <th class="px-3 py-2.5 text-right">TW III</th>
                   <th class="px-3 py-2.5 text-right">TW IV</th>
-                  <th class="px-3 py-2.5 text-right">Harga Produsen</th>
+                  <th class="px-3 py-2.5 text-right">Harga Produsen (TW 1–4)</th>
                   <th class="px-3 py-2.5 text-right">QoQ Terakhir</th>
                   <th class="px-3 py-2.5">Status QC &amp; Fenomena</th>
                 </tr>
@@ -718,7 +733,7 @@
       user: null,
       profile: null,
       activeTab: "monitoring",
-      tahun: 2026,
+      tahun: new Date().getFullYear(),
       triwulan: 3,
       opdMaster: [],
       indicators: [],
@@ -870,7 +885,8 @@
       if (!finalTpls.includes(state.selectedTemplate)) state.selectedTemplate = finalTpls[0];
       tplSel.innerHTML = finalTpls.map(n => `<option value="${n}" ${n === state.selectedTemplate ? "selected" : ""}>${n}</option>`).join("");
       tplSel.disabled = finalTpls.length === 1;
-      document.getElementById("btnDownloadTemplateLabel").textContent = `Unduh Template (${state.selectedTemplate.split(" - ")[0]})`;
+      document.getElementById("btnDownloadTemplateLabel").textContent = `Unduh Template (${state.selectedTemplate.split(" - ")[0]} · ${state.tahun})`;
+      populateYearSelectors();
 
       if (state.activeTab === "monitoring") renderMonitoring();
       if (state.activeTab === "rawdata") renderRawData();
@@ -1004,8 +1020,23 @@
     }
 
     // =========================================================================
-    // 4. TAB 2: SPREADSHEET ENTRI MASSAL, DOWNLOAD TEMPLATE v2, & GRAFIK LENGKAP
+    // 4. TAB 2: SPREADSHEET ENTRI MASSAL (HARGA TW 1-4), TAHUN DINAMIS, & GRAFIK
     // =========================================================================
+    function populateYearSelectors() {
+      const curY = new Date().getFullYear();
+      const years = [curY + 1, curY, curY - 1, curY - 2, curY - 3, curY - 4, curY - 5];
+      if (!years.includes(state.tahun)) years.unshift(state.tahun);
+      const opts = years.map(y => {
+        const tag = y === curY ? " (Tahun Berjalan)" : "";
+        return `<option value="${y}" ${y === state.tahun ? "selected" : ""}>${y}${tag}</option>`;
+      }).join("");
+      ["tahunInputSelect", "rawFilterTahun"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = opts;
+      });
+      document.querySelectorAll(".lblTahunAktif").forEach(el => { el.textContent = state.tahun; });
+    }
+
     function renderFenomenaList() {
       const box = document.getElementById("fenomenaListContainer");
       if (!box) return;
@@ -1021,15 +1052,16 @@
     function renderEntryGrid() {
       const spec = TEMPLATE_SPECS_V2[state.selectedTemplate];
       if (!spec) return;
-      document.getElementById("btnDownloadTemplateLabel").textContent = `Unduh Template (${spec.name.split(" - ")[0]})`;
+      const dlLbl = document.getElementById("btnDownloadTemplateLabel");
+      if (dlLbl) dlLbl.textContent = `Unduh Template (${spec.name.split(" - ")[0]} · ${state.tahun})`;
 
-      // Build lookup of existing Supabase raw_data_entries for fast prefill
+      // Build lookup of existing Supabase raw_data_entries for selected year (per quarter for both Produksi & Harga)
       const existing = {};
       state.rawEntries.forEach(r => {
         const key = `${r.indikator_id}||${r.komoditas.toLowerCase()}`;
-        if (!existing[key]) existing[key] = { tw: {}, harga: null, fenomena: "" };
-        existing[key].tw[r.triwulan] = r.nilai_utama;
-        if (r.harga_produsen !== null && r.harga_produsen !== undefined) existing[key].harga = r.harga_produsen;
+        if (!existing[key]) existing[key] = { tw: {}, harga: {}, fenomena: "" };
+        if (r.nilai_utama !== null && r.nilai_utama !== undefined) existing[key].tw[r.triwulan] = r.nilai_utama;
+        if (r.harga_produsen !== null && r.harga_produsen !== undefined) existing[key].harga[r.triwulan] = r.harga_produsen;
         if (r.catatan_fenomena) existing[key].fenomena = r.catatan_fenomena;
       });
 
@@ -1050,29 +1082,55 @@
       });
 
       const head = document.getElementById("gridTableHead");
-      head.innerHTML = `<tr>
-        <th class="px-2.5 py-2">ID</th>
-        <th class="px-2.5 py-2">Kelompok</th>
-        <th class="px-2.5 py-2">Komoditas / Rincian</th>
-        <th class="px-2 py-2 text-center">Satuan</th>
-        <th class="px-2 py-2 text-right w-24">TW 1</th>
-        <th class="px-2 py-2 text-right w-24">TW 2</th>
-        <th class="px-2 py-2 text-right w-24">TW 3</th>
-        <th class="px-2 py-2 text-right w-24">TW 4</th>
-        ${spec.hasHarga ? `<th class="px-2 py-2 text-right w-28 bg-amber-700">Harga (${spec.satuanHarga})</th>` : ""}
-        <th class="px-2 py-2 text-right">QoQ</th>
-      </tr>`;
+      if (spec.hasHarga) {
+        head.innerHTML = `
+          <tr>
+            <th colspan="4" class="px-2.5 py-1.5 bg-[#1B365D] border-b border-slate-600/50 text-left">Identitas Indikator &amp; Komoditas (${state.tahun})</th>
+            <th colspan="4" class="px-2 py-1.5 bg-teal-800 border-b border-teal-700 text-center">Blok 1: Produksi / Volume</th>
+            <th colspan="4" class="px-2 py-1.5 bg-amber-700 border-b border-amber-600 text-center">Blok 2: Harga Produsen (${spec.satuanHarga})</th>
+            <th rowspan="2" class="px-2 py-2 bg-[#1B365D] text-right align-middle border-l border-slate-600/40">QoQ</th>
+          </tr>
+          <tr>
+            <th class="px-2.5 py-2 bg-[#1B365D]">ID</th>
+            <th class="px-2.5 py-2 bg-[#1B365D]">Kelompok</th>
+            <th class="px-2.5 py-2 bg-[#1B365D]">Komoditas / Rincian</th>
+            <th class="px-2 py-2 bg-[#1B365D] text-center">Satuan</th>
+            <th class="px-2 py-2 bg-teal-700 text-right min-w-[82px]">TW 1</th>
+            <th class="px-2 py-2 bg-teal-700 text-right min-w-[82px]">TW 2</th>
+            <th class="px-2 py-2 bg-teal-700 text-right min-w-[82px]">TW 3</th>
+            <th class="px-2 py-2 bg-teal-700 text-right min-w-[82px]">TW 4</th>
+            <th class="px-2 py-2 bg-amber-600 text-right min-w-[92px]">TW 1</th>
+            <th class="px-2 py-2 bg-amber-600 text-right min-w-[92px]">TW 2</th>
+            <th class="px-2 py-2 bg-amber-600 text-right min-w-[92px]">TW 3</th>
+            <th class="px-2 py-2 bg-amber-600 text-right min-w-[92px]">TW 4</th>
+          </tr>`;
+      } else {
+        head.innerHTML = `<tr>
+          <th class="px-2.5 py-2">ID</th>
+          <th class="px-2.5 py-2">Kelompok</th>
+          <th class="px-2.5 py-2">Komoditas / Rincian</th>
+          <th class="px-2 py-2 text-center">Satuan</th>
+          <th class="px-2 py-2 text-right min-w-[86px]">TW 1</th>
+          <th class="px-2 py-2 text-right min-w-[86px]">TW 2</th>
+          <th class="px-2 py-2 text-right min-w-[86px]">TW 3</th>
+          <th class="px-2 py-2 text-right min-w-[86px]">TW 4</th>
+          <th class="px-2 py-2 text-right">QoQ</th>
+        </tr>`;
+      }
 
       const tbody = document.getElementById("gridTableBody");
-      tbody.innerHTML = filteredRows.map((r, i) => {
+      tbody.innerHTML = filteredRows.map(r => {
         const key = `${r.id}||${r.komoditas.toLowerCase()}`;
-        const ex = existing[key] || { tw: {}, harga: null };
+        const ex = existing[key] || { tw: {}, harga: {} };
         const v1 = ex.tw[1] ?? "";
         const v2 = ex.tw[2] ?? "";
         const v3 = ex.tw[3] ?? "";
         const v4 = ex.tw[4] ?? "";
-        const vh = ex.harga ?? "";
-        // Compute live QoQ from latest two filled quarters
+        const h1 = ex.harga[1] ?? "";
+        const h2 = ex.harga[2] ?? "";
+        const h3 = ex.harga[3] ?? "";
+        const h4 = ex.harga[4] ?? "";
+
         const vals = [v1, v2, v3, v4].map(v => v === "" ? null : Number(v));
         let qoqHtml = '<span class="text-slate-400">-</span>';
         for (let k = 3; k >= 1; k--) {
@@ -1083,17 +1141,23 @@
             break;
           }
         }
+        const hargaCells = spec.hasHarga ? `
+            <td class="px-1 py-1 bg-amber-50/30"><input type="number" step="any" data-harga-tw="1" value="${h1}" placeholder="Rp" class="grid-harga w-full text-right border border-amber-300 rounded px-1.5 py-1 bg-white/90 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none" /></td>
+            <td class="px-1 py-1 bg-amber-50/30"><input type="number" step="any" data-harga-tw="2" value="${h2}" placeholder="Rp" class="grid-harga w-full text-right border border-amber-300 rounded px-1.5 py-1 bg-white/90 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none" /></td>
+            <td class="px-1 py-1 bg-amber-50/30"><input type="number" step="any" data-harga-tw="3" value="${h3}" placeholder="Rp" class="grid-harga w-full text-right border border-amber-300 rounded px-1.5 py-1 bg-white/90 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none" /></td>
+            <td class="px-1 py-1 bg-amber-50/30"><input type="number" step="any" data-harga-tw="4" value="${h4}" placeholder="Rp" class="grid-harga w-full text-right border border-amber-300 rounded px-1.5 py-1 bg-white/90 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none" /></td>` : "";
+
         return `
           <tr class="hover:bg-teal-50/40 grid-row" data-ind-id="${r.id}" data-kelompok="${r.kelompok.replace(/"/g, "&quot;")}" data-komoditas="${r.komoditas.replace(/"/g, "&quot;")}" data-satuan="${r.satuan.replace(/"/g, "&quot;")}">
             <td class="px-2.5 py-1.5 font-bold text-[#1B365D] whitespace-nowrap">${r.id}</td>
             <td class="px-2.5 py-1.5 text-[11px] text-slate-500 max-w-[140px] truncate" title="${r.kelompok}">${r.kelompok}</td>
-            <td class="px-2.5 py-1.5 font-semibold text-slate-800">${r.komoditas}</td>
-            <td class="px-2 py-1.5 text-center text-[11px] text-slate-500">${r.satuan}</td>
-            <td class="px-1.5 py-1"><input type="number" step="any" data-tw="1" value="${v1}" placeholder="0" class="grid-num w-full text-right border border-slate-300 rounded px-1.5 py-1 bg-amber-50/40 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></td>
-            <td class="px-1.5 py-1"><input type="number" step="any" data-tw="2" value="${v2}" placeholder="0" class="grid-num w-full text-right border border-slate-300 rounded px-1.5 py-1 bg-amber-50/40 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></td>
-            <td class="px-1.5 py-1"><input type="number" step="any" data-tw="3" value="${v3}" placeholder="0" class="grid-num w-full text-right border border-slate-300 rounded px-1.5 py-1 bg-amber-50/40 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></td>
-            <td class="px-1.5 py-1"><input type="number" step="any" data-tw="4" value="${v4}" placeholder="0" class="grid-num w-full text-right border border-slate-300 rounded px-1.5 py-1 bg-amber-50/40 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></td>
-            ${spec.hasHarga ? `<td class="px-1.5 py-1"><input type="number" step="any" data-harga="1" value="${vh}" placeholder="Rp" class="grid-harga w-full text-right border border-amber-300 rounded px-1.5 py-1 bg-amber-50/60 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none" /></td>` : ""}
+            <td class="px-2.5 py-1.5 font-semibold text-slate-800 whitespace-nowrap">${r.komoditas}</td>
+            <td class="px-2 py-1.5 text-center text-[11px] text-slate-500 whitespace-nowrap">${r.satuan}</td>
+            <td class="px-1 py-1"><input type="number" step="any" data-tw="1" value="${v1}" placeholder="0" class="grid-num w-full text-right border border-slate-300 rounded px-1.5 py-1 bg-teal-50/30 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></td>
+            <td class="px-1 py-1"><input type="number" step="any" data-tw="2" value="${v2}" placeholder="0" class="grid-num w-full text-right border border-slate-300 rounded px-1.5 py-1 bg-teal-50/30 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></td>
+            <td class="px-1 py-1"><input type="number" step="any" data-tw="3" value="${v3}" placeholder="0" class="grid-num w-full text-right border border-slate-300 rounded px-1.5 py-1 bg-teal-50/30 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></td>
+            <td class="px-1 py-1"><input type="number" step="any" data-tw="4" value="${v4}" placeholder="0" class="grid-num w-full text-right border border-slate-300 rounded px-1.5 py-1 bg-teal-50/30 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></td>
+            ${hargaCells}
             <td class="px-2 py-1.5 text-right qoq-cell whitespace-nowrap">${qoqHtml}</td>
           </tr>`;
       }).join("");
@@ -1108,15 +1172,16 @@
       const wb = XLSX.utils.book_new();
       const aoa = [];
       aoa.push([`TEMPLATE ${spec.name.toUpperCase()} — STANDAR DUMMY TABEL TPPED v2 (KAB. TULANG BAWANG)`]);
-      aoa.push([`Fokus Triwulan Berjalan ${state.tahun} (TW 1–TW 4) | Cut-Off Tanggal 15 | Jangan ubah nama kolom ID TPPED & Komoditas`]);
-      aoa.push([]);
+      aoa.push([`Tahun Data: ${state.tahun} (TW 1–TW 4) | Cut-Off Tanggal 15 | Jangan ubah nama kolom ID TPPED & Komoditas`]);
 
       if (spec.hasHarga) {
-        aoa.push(["ID TPPED", "Wilayah", "Kelompok / Sub-Indikator", "Komoditas / Rincian", "Satuan", "TW 1", "TW 2", "TW 3", "TW 4", `Satuan Harga`, "TW 1 (Harga)", "TW 2 (Harga)", "TW 3 (Harga)", "TW 4 (Harga)", "Penjelasan Fenomena"]);
+        aoa.push(["Identitas Indikator & Komoditas", "", "", "", "Blok 1: Produksi / Volume", "", "", "", "", `Blok 2: Rata-Rata Harga Produsen (${spec.satuanHarga})`, "", "", "", "", "Catatan"]);
+        aoa.push(["ID TPPED", "Wilayah", "Kelompok / Sub-Indikator", "Komoditas / Rincian", "Satuan", "TW 1", "TW 2", "TW 3", "TW 4", "Satuan Harga", "TW 1 (Harga)", "TW 2 (Harga)", "TW 3 (Harga)", "TW 4 (Harga)", "Penjelasan Fenomena"]);
         spec.rows.forEach(r => {
           aoa.push([r.id, "Kab. Tulang Bawang", r.kelompok, r.komoditas, r.satuan, "", "", "", "", spec.satuanHarga, "", "", "", "", ""]);
         });
       } else {
+        aoa.push([]);
         aoa.push(["ID TPPED", "Wilayah", "Kelompok / Sub-Indikator", "Komoditas / Rincian", "Satuan", "TW 1", "TW 2", "TW 3", "TW 4", "Penjelasan Fenomena"]);
         spec.rows.forEach(r => {
           aoa.push([r.id, "Kab. Tulang Bawang", r.kelompok, r.komoditas, r.satuan, "", "", "", "", ""]);
@@ -1137,11 +1202,12 @@
     }
 
     function renderRawData() {
+      populateYearSelectors();
       if (state.profile?.role === "BPS" || state.profile?.role === "OPD") {
         renderEntryGrid();
       }
 
-      // 1) Populate ALL ID TPPED dropdown (not only populated ones!)
+      // 1) Populate ALL ID TPPED dropdown
       const selInd = document.getElementById("rawFilterIndikator");
       const prevInd = selInd.value;
       const countByInd = {};
@@ -1156,7 +1222,7 @@
       if (state.indicators.some(i => i.id === prevInd)) selInd.value = prevInd;
       const filterId = selInd.value;
 
-      // 2) Populate ALL Kelompok / Sub-Indikator dropdown (from TEMPLATE_SPECS_V2 + actual raw_data_entries)
+      // 2) Populate ALL Kelompok / Sub-Indikator dropdown
       const selKel = document.getElementById("rawFilterKelompok");
       const prevKel = selKel.value;
       const kelSet = new Set();
@@ -1204,14 +1270,16 @@
             komoditas: r.komoditas,
             satuan: r.satuan_utama || "",
             tw: [null, null, null, null],
-            harga: null,
+            hargaTw: [null, null, null, null],
             qoq: null,
             anomali: false,
             fenomena: ""
           };
         }
-        if (r.triwulan >= 1 && r.triwulan <= 4) pivotMap[k].tw[r.triwulan - 1] = Number(r.nilai_utama);
-        if (r.harga_produsen !== null && r.harga_produsen !== undefined) pivotMap[k].harga = Number(r.harga_produsen);
+        if (r.triwulan >= 1 && r.triwulan <= 4) {
+          if (r.nilai_utama !== null && r.nilai_utama !== undefined) pivotMap[k].tw[r.triwulan - 1] = Number(r.nilai_utama);
+          if (r.harga_produsen !== null && r.harga_produsen !== undefined) pivotMap[k].hargaTw[r.triwulan - 1] = Number(r.harga_produsen);
+        }
         if (r.qoq_pct !== null && r.qoq_pct !== undefined) pivotMap[k].qoq = Number(r.qoq_pct);
         if (r.anomali_flag) pivotMap[k].anomali = true;
         if (r.catatan_fenomena) pivotMap[k].fenomena = r.catatan_fenomena;
@@ -1232,8 +1300,8 @@
       if (filterId) titleParts.push(filterId);
       if (filterKel) titleParts.push(filterKel);
       document.getElementById("rawChartTitle").textContent = titleParts.length > 0
-        ? `Grafik Komoditas 2026: ${titleParts.join(" — ")}`
-        : "Grafik Komoditas Aktual 2026 (Semua Indikator Terisi)";
+        ? `Grafik Komoditas ${state.tahun}: ${titleParts.join(" — ")}`
+        : `Grafik Komoditas Aktual ${state.tahun} (Semua Indikator Terisi)`;
 
       const palette = ["#0f766e", "#2563eb", "#d97706", "#6366f1", "#dc2626", "#059669", "#7c3aed", "#db2777", "#0284c7", "#65a30d", "#ea580c", "#475569"];
       const datasets = chartItems.map((c, idx) => ({
@@ -1246,7 +1314,7 @@
 
       renderChart("chartRawData", {
         type: "bar",
-        data: { labels: ["TW I 2026", "TW II 2026", "TW III 2026", "TW IV 2026"], datasets },
+        data: { labels: [`TW I ${state.tahun}`, `TW II ${state.tahun}`, `TW III ${state.tahun}`, `TW IV ${state.tahun}`], datasets },
         options: {
           responsive: true,
           maintainAspectRatio: false,
@@ -1257,11 +1325,16 @@
 
       const tbody = document.getElementById("rawTableBody");
       if (allCommodities.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="9" class="px-4 py-8 text-center text-slate-500">Belum ada data tersimpan untuk filter ID TPPED / Kelompok ini. Isi lewat <strong>Tabel Entri Massal</strong> atau <strong>Unggah Excel</strong> di atas.</td></tr>';
+        tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center text-slate-500">Belum ada data tersimpan untuk Tahun <strong>${state.tahun}</strong> pada filter ini. Isi lewat <strong>Tabel Entri Massal</strong> atau <strong>Unggah Excel</strong> di atas.</td></tr>`;
       } else {
         const fmt = (v) => v !== null && v !== undefined ? v.toLocaleString("id-ID", { maximumFractionDigits: 2 }) : "-";
         tbody.innerHTML = allCommodities.map(c => {
-          const hargaTxt = c.harga !== null ? `Rp${c.harga.toLocaleString("id-ID")}` : '<span class="text-slate-400">-</span>';
+          const filledHarga = c.hargaTw
+            .map((h, i) => h !== null ? `TW${i + 1}: Rp${h.toLocaleString("id-ID")}` : null)
+            .filter(Boolean);
+          const hargaTxt = filledHarga.length > 0
+            ? `<div class="text-[11px] leading-snug text-slate-700 space-y-0.5">${filledHarga.map(x => `<div>${x}</div>`).join("")}</div>`
+            : '<span class="text-slate-400">-</span>';
           const qoqTxt = c.qoq !== null ? `${c.qoq > 0 ? "+" : ""}${c.qoq.toFixed(1)}%` : "-";
           const badge = c.anomali
             ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold mr-1">ANOMALI</span>'
@@ -1277,7 +1350,7 @@
               <td class="px-3 py-2 text-right text-slate-700">${fmt(c.tw[1])}</td>
               <td class="px-3 py-2 text-right font-semibold text-slate-800">${fmt(c.tw[2])}</td>
               <td class="px-3 py-2 text-right text-slate-700">${fmt(c.tw[3])}</td>
-              <td class="px-3 py-2 text-right">${hargaTxt}</td>
+              <td class="px-3 py-2 text-right whitespace-nowrap">${hargaTxt}</td>
               <td class="px-3 py-2 text-right font-medium ${c.anomali ? "text-amber-700 font-bold" : "text-slate-600"}">${qoqTxt}</td>
               <td class="px-3 py-2 text-slate-600">${badge}${c.fenomena || "-"}</td>
             </tr>`;
@@ -1601,6 +1674,18 @@
       showToast(`Indikator ${newId} ditambahkan ke database`);
     });
 
+    // Year selector sync (Input Panel & Explorer) — reload Supabase data for chosen year
+    async function handleYearChange(newYear) {
+      const y = Number(newYear);
+      if (!y || y === state.tahun) return;
+      state.tahun = y;
+      populateYearSelectors();
+      await fetchAllData();
+      showToast(`Menampilkan data Tahun ${state.tahun}`);
+    }
+    document.getElementById("tahunInputSelect").addEventListener("change", (e) => handleYearChange(e.target.value));
+    document.getElementById("rawFilterTahun").addEventListener("change", (e) => handleYearChange(e.target.value));
+
     // Template selector & Download Official Excel Template v2
     document.getElementById("templateSelect").addEventListener("change", (e) => {
       state.selectedTemplate = e.target.value;
@@ -1609,18 +1694,20 @@
     });
     document.getElementById("btnDownloadTemplate").addEventListener("click", downloadOfficialTemplateExcel);
 
-    // Toggle Inline Spreadsheet Grid vs Excel Upload
+    // Toggle Inline Spreadsheet Grid vs Excel Upload (Dominant Primary Switcher)
+    const MODE_ACTIVE_CLS = "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg font-bold bg-[#1B365D] text-white shadow-sm transition cursor-pointer";
+    const MODE_IDLE_CLS = "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg font-bold text-slate-700 hover:bg-white/80 transition cursor-pointer";
     document.getElementById("btnModeGrid").addEventListener("click", () => {
       document.getElementById("gridEntryPane").classList.remove("hidden");
       document.getElementById("excelUploadPane").classList.add("hidden");
-      document.getElementById("btnModeGrid").className = "px-3 py-1 rounded font-semibold bg-[#1B365D] text-white cursor-pointer";
-      document.getElementById("btnModeExcel").className = "px-3 py-1 rounded font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer";
+      document.getElementById("btnModeGrid").className = MODE_ACTIVE_CLS;
+      document.getElementById("btnModeExcel").className = MODE_IDLE_CLS;
     });
     document.getElementById("btnModeExcel").addEventListener("click", () => {
       document.getElementById("gridEntryPane").classList.add("hidden");
       document.getElementById("excelUploadPane").classList.remove("hidden");
-      document.getElementById("btnModeExcel").className = "px-3 py-1 rounded font-semibold bg-[#1B365D] text-white cursor-pointer";
-      document.getElementById("btnModeGrid").className = "px-3 py-1 rounded font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer";
+      document.getElementById("btnModeExcel").className = MODE_ACTIVE_CLS;
+      document.getElementById("btnModeGrid").className = MODE_IDLE_CLS;
     });
 
     // Grid group filter & live search
@@ -1674,7 +1761,7 @@
       renderFenomenaList();
     });
 
-    // Save ALL filled rows from Inline Spreadsheet Grid + Multi-Fenomena to Supabase
+    // Save ALL filled rows (Produksi TW 1-4 + Harga Produsen TW 1-4) + Multi-Fenomena to Supabase
     document.getElementById("btnSaveGridAll").addEventListener("click", async () => {
       const spec = TEMPLATE_SPECS_V2[state.selectedTemplate];
       const rowsDom = [...document.querySelectorAll("#gridTableBody tr.grid-row")];
@@ -1696,20 +1783,25 @@
         const kel = tr.dataset.kelompok;
         const kom = tr.dataset.komoditas;
         const sat = tr.dataset.satuan;
-        const hargaInp = tr.querySelector("input[data-harga='1']");
-        const hargaVal = hargaInp && hargaInp.value !== "" ? Number(hargaInp.value) : null;
+
         const vals = [1, 2, 3, 4].map(tw => {
           const inp = tr.querySelector(`input[data-tw="${tw}"]`);
           return inp && inp.value !== "" ? Number(inp.value) : null;
         });
+        const hargas = [1, 2, 3, 4].map(tw => {
+          const inp = tr.querySelector(`input[data-harga-tw="${tw}"]`);
+          return inp && inp.value !== "" ? Number(inp.value) : null;
+        });
 
-        vals.forEach((v, idx) => {
-          if (v === null) return;
+        for (let idx = 0; idx < 4; idx++) {
+          const v = vals[idx];
+          const h = hargas[idx];
+          if (v === null && h === null) continue;
           const tw = idx + 1;
           const prev = idx > 0 ? vals[idx - 1] : null;
           let qoq = null;
           let anom = false;
-          if (prev !== null && prev > 0) {
+          if (v !== null && prev !== null && prev > 0) {
             qoq = Number((((v - prev) / prev) * 100).toFixed(2));
             anom = Math.abs(qoq) > 30;
           }
@@ -1724,37 +1816,36 @@
             komoditas: kom,
             nilai_utama: v,
             satuan_utama: sat,
-            harga_produsen: hargaVal,
-            satuan_harga: hargaVal !== null ? (spec?.satuanHarga || "Rp/Satuan") : "",
+            harga_produsen: h,
+            satuan_harga: h !== null ? (spec?.satuanHarga || "Rp/Satuan") : "",
             qoq_pct: qoq,
             anomali_flag: anom,
             catatan_fenomena: specificFen || "",
             uploaded_by: state.user.id,
             updated_at: new Date().toISOString()
           });
-        });
+        }
       });
 
       if (payload.length === 0) {
-        showToast("Belum ada angka yang diisi pada tabel.");
+        showToast("Belum ada angka produksi atau harga yang diisi pada tabel.");
         return;
       }
 
       const { error } = await sb.from("raw_data_entries").upsert(payload, { onConflict: "indikator_id,tahun,triwulan,kelompok,komoditas" });
       if (error) { showToast("Gagal simpan ke Supabase: " + error.message); return; }
 
-      // Mark touched indicators as Diterima + attach multi-fenomena summary
       for (const indId of touchedIndIds) {
         await sb.from("monitoring_qc").upsert({
           indikator_id: indId, tahun: state.tahun, triwulan: state.triwulan,
           status_aliran: "Diterima",
-          catatan_qc: generalFen || "Data diinput melalui Tabel Entri Massal SINTESA TUBA",
+          catatan_qc: generalFen || `Data Tahun ${state.tahun} diinput melalui Tabel Entri Massal`,
           updated_by: state.user.id, updated_at: new Date().toISOString()
         }, { onConflict: "indikator_id,tahun,triwulan" });
       }
 
       await fetchAllData();
-      showToast(`${payload.length} sel data & ${validFen.length} fenomena berhasil disimpan ke Supabase!`);
+      showToast(`${payload.length} sel data Tahun ${state.tahun} & ${validFen.length} fenomena berhasil disimpan!`);
     });
 
     // Excel Parser (SheetJS) for Standar Dummy v2 (T1-T14)
@@ -1797,14 +1888,13 @@
 
           for (let tw = 1; tw <= 4; tw++) {
             const rawVal = row[tw1Col + (tw - 1)];
-            if (rawVal === null || rawVal === "" || rawVal === "-") continue;
-            const numVal = Number(rawVal);
-            if (Number.isNaN(numVal)) continue;
+            const hasVal = rawVal !== null && rawVal !== "" && rawVal !== "-" && !Number.isNaN(Number(rawVal));
             let hargaVal = null;
             if (tw1HargaCol !== -1) {
               const rawH = row[tw1HargaCol + (tw - 1)];
-              if (rawH !== null && rawH !== "" && !Number.isNaN(Number(rawH))) hargaVal = Number(rawH);
+              if (rawH !== null && rawH !== "" && rawH !== "-" && !Number.isNaN(Number(rawH))) hargaVal = Number(rawH);
             }
+            if (!hasVal && hargaVal === null) continue;
             parsed.push({
               indikator_id: tid,
               opd_id: indOpdLookup[tid] || state.profile?.opd_id || (spec?.opdIds?.[0] || null),
@@ -1812,7 +1902,7 @@
               triwulan: tw,
               kelompok: kel,
               komoditas: kom,
-              nilai_utama: numVal,
+              nilai_utama: hasVal ? Number(rawVal) : null,
               satuan_utama: sat,
               harga_produsen: hargaVal,
               satuan_harga: hargaVal !== null ? (spec?.satuanHarga || "Rp/Satuan") : "",
@@ -1825,7 +1915,7 @@
       state.parsedExcelRows = parsed;
       document.getElementById("excelPreviewBox").classList.remove("hidden");
       document.getElementById("excelPreviewSummary").textContent = parsed.length > 0
-        ? `Berhasil membaca ${parsed.length} sel data numerik dari "${file.name}". Periksa pratinjau lalu klik Simpan.`
+        ? `Berhasil membaca ${parsed.length} sel data Tahun ${state.tahun} dari "${file.name}". Periksa pratinjau lalu klik Simpan.`
         : `Tidak ditemukan angka numerik pada kolom TW 1–TW 4 di "${file.name}". Gunakan file dari tombol Unduh Template Excel.`;
       document.getElementById("btnSaveExcelPreview").disabled = parsed.length === 0;
       document.getElementById("excelPreviewBody").innerHTML = parsed.slice(0, 30).map(r => `
@@ -1834,7 +1924,7 @@
           <td class="px-2 py-1">${r.kelompok}</td>
           <td class="px-2 py-1 font-semibold">${r.komoditas}</td>
           <td class="px-2 py-1 text-right">TW ${r.triwulan}</td>
-          <td class="px-2 py-1 text-right font-semibold">${r.nilai_utama.toLocaleString("id-ID")}</td>
+          <td class="px-2 py-1 text-right font-semibold">${r.nilai_utama !== null ? r.nilai_utama.toLocaleString("id-ID") : "-"}</td>
           <td class="px-2 py-1">${r.satuan_utama}</td>
           <td class="px-2 py-1 text-right">${r.harga_produsen !== null ? "Rp" + r.harga_produsen.toLocaleString("id-ID") : "-"}</td>
           <td class="px-2 py-1"><span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">VALID</span></td>
@@ -1843,7 +1933,7 @@
 
     document.getElementById("btnSaveExcelPreview").addEventListener("click", async () => {
       if (state.parsedExcelRows.length === 0) return;
-      const rowsToSave = state.parsedExcelRows.map(r => ({ ...r, uploaded_by: state.user.id, updated_at: new Date().toISOString() }));
+      const rowsToSave = state.parsedExcelRows.map(r => ({ ...r, tahun: state.tahun, uploaded_by: state.user.id, updated_at: new Date().toISOString() }));
       const { error } = await sb.from("raw_data_entries").upsert(rowsToSave, { onConflict: "indikator_id,tahun,triwulan,kelompok,komoditas" });
       if (error) { showToast("Gagal unggah ke Supabase: " + error.message); return; }
       const uniqueIds = [...new Set(rowsToSave.map(r => r.indikator_id))];
@@ -1858,7 +1948,7 @@
       document.getElementById("excelPreviewBox").classList.add("hidden");
       document.getElementById("btnSaveExcelPreview").disabled = true;
       await fetchAllData();
-      showToast(`${rowsToSave.length} baris data Excel berhasil disimpan & dikirim ke BPS`);
+      showToast(`${rowsToSave.length} baris data Excel Tahun ${state.tahun} berhasil disimpan & dikirim ke BPS`);
     });
 
     // Explorer filters & Top 5 / All toggle
