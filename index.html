@@ -9,6 +9,8 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
   <script src="./config.js"></script>
   <style>
     body {
@@ -104,10 +106,36 @@
             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
             <span>Tambah Indikator</span>
           </button>
-          <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 bg-slate-700 hover:bg-slate-600 text-white font-medium text-xs px-3 py-1.5 rounded-lg border border-slate-500 transition cursor-pointer">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i>
-            <span>Ekspor CSV</span>
-          </button>
+          <div class="relative" id="exportMenuWrap">
+            <button id="btnExportMenu" type="button" class="inline-flex items-center gap-1.5 bg-slate-700 hover:bg-slate-600 text-white font-medium text-xs px-3 py-1.5 rounded-lg border border-slate-500 transition cursor-pointer">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Ekspor Data</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+            </button>
+            <div id="exportDropdown" class="hidden absolute right-0 mt-1.5 w-48 bg-white text-slate-800 rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 text-xs">
+              <button id="btnExportExcel" type="button" class="w-full px-3.5 py-2 text-left hover:bg-emerald-50 flex items-center gap-2 cursor-pointer">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-700"></i>
+                <div>
+                  <div class="font-semibold text-slate-800">Excel (.xlsx)</div>
+                  <div class="text-[10px] text-slate-500">Format spreadsheet rapi</div>
+                </div>
+              </button>
+              <button id="btnExportCsv" type="button" class="w-full px-3.5 py-2 text-left hover:bg-blue-50 flex items-center gap-2 cursor-pointer">
+                <i data-lucide="file-text" class="w-4 h-4 text-blue-700"></i>
+                <div>
+                  <div class="font-semibold text-slate-800">CSV (.csv)</div>
+                  <div class="text-[10px] text-slate-500">Data mentah ringan</div>
+                </div>
+              </button>
+              <button id="btnExportPdf" type="button" class="w-full px-3.5 py-2 text-left hover:bg-red-50 flex items-center gap-2 cursor-pointer">
+                <i data-lucide="file-down" class="w-4 h-4 text-red-700"></i>
+                <div>
+                  <div class="font-semibold text-slate-800">PDF (.pdf)</div>
+                  <div class="text-[10px] text-slate-500">Laporan siap cetak</div>
+                </div>
+              </button>
+            </div>
+          </div>
           <button id="btnLogout" type="button" class="inline-flex items-center gap-1.5 bg-red-600/90 hover:bg-red-500 text-white font-medium text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer" title="Keluar">
             <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">Keluar</span>
@@ -741,21 +769,30 @@
       document.getElementById("appShell").classList.remove("hidden");
 
       const role = prof.role;
+      const isOpd = role === "OPD";
       document.getElementById("userRoleBadge").textContent = role;
       document.getElementById("userNameDisplay").textContent = prof.nama_pic || prof.email;
       document.getElementById("btnAddIndicator").classList.toggle("hidden", role !== "BPS");
-      document.getElementById("opdInputCard").classList.toggle("hidden", !(role === "BPS" || role === "OPD"));
+      document.getElementById("opdInputCard").classList.toggle("hidden", !(role === "BPS" || isOpd));
+
+      // Menu visibility per role:
+      // BPS, BAPPERIDA, DISKOMINFO -> semua 3 menu tampil
+      // OPD -> hanya menu Raw Data & Input OPD (Monitoring QC & Output PDRB disembunyikan)
+      document.getElementById("tabBtnMonitoring").classList.toggle("hidden", isOpd);
+      document.getElementById("tabBtnPdrb").classList.toggle("hidden", isOpd);
 
       const opdName = prof.opd_master?.nama_instansi || prof.opd_id || "";
       const roleMsgs = {
-        BPS: "<strong>Mode BPS (Admin / Pembina QC):</strong> Akses penuh ke seluruh 47 indikator, verifikasi 6 ceklis QC, penambahan indikator, dan manajemen data.",
-        BAPPERIDA: "<strong>Mode Bapperida (Sekretariat SDI):</strong> Pantau kepatuhan jadwal Cut-Off Tgl 15 seluruh OPD, raw data aktual, dan komparasi PDRB.",
-        DISKOMINFO: "<strong>Mode Diskominfo (Walidata):</strong> Verifikasi indikator yang telah berstatus Layak QC (6/6) untuk publikasi Portal Satu Data.",
-        OPD: `<strong>Mode OPD (${opdName}):</strong> Anda melihat khusus indikator milik instansi Anda. Unggah file Excel Standar Dummy v2 atau gunakan Form Cepat di Tab 2.`
+        BPS: "<strong>Mode BPS (Admin / Pembina QC):</strong> Akses penuh seluruh menu, verifikasi 6 ceklis QC, input/edit data, tambah indikator, dan ekspor.",
+        BAPPERIDA: "<strong>Mode Bapperida (Sekretariat SDI):</strong> Akses baca seluruh menu (Monitoring QC, Raw Data, &amp; Output PDRB) beserta ekspor Excel/CSV/PDF.",
+        DISKOMINFO: "<strong>Mode Diskominfo (Walidata):</strong> Akses baca seluruh menu &amp; ekspor paket data Layak QC (6/6) ke Excel/CSV/PDF untuk Portal Satu Data.",
+        OPD: `<strong>Mode OPD (${opdName}):</strong> Silakan unggah file Excel Standar Dummy v2 atau gunakan Form Input Cepat untuk mengirim data instansi Anda.`
       };
       document.getElementById("roleBannerText").innerHTML = roleMsgs[role] || "";
 
+      state.activeTab = isOpd ? "rawdata" : "monitoring";
       await fetchAllData();
+      switchTab(state.activeTab);
       if (window.lucide) lucide.createIcons();
     }
 
@@ -1163,6 +1200,7 @@
     // 6. EVENT LISTENERS (AUTH, QC SAVE, EXCEL UPLOAD, QUICK FORM)
     // =========================================================================
     function switchTab(tab) {
+      if (state.profile?.role === "OPD" && tab !== "rawdata") tab = "rawdata";
       state.activeTab = tab;
       ["monitoring", "rawdata", "pdrb"].forEach(t => {
         const btn = document.getElementById("tabBtn" + t.charAt(0).toUpperCase() + t.slice(1));
@@ -1498,24 +1536,126 @@
       if (btn) { state.sogMode = btn.dataset.sogmode; renderSogRelationChart(); }
     });
 
-    // Export CSV
-    document.getElementById("btnExportCsv").addEventListener("click", () => {
-      const headers = ["ID", "Kode", "Nama Indikator", "Kanal Data", "OPD Utama", "Periode", "Template v2", "Status Aliran", "Skor QC", "Status QC", "Catatan"];
-      const lines = [headers.join(",")];
-      state.indicators.forEach(i => {
+    // =========================================================================
+    // 7. MULTI-FORMAT EXPORT (EXCEL .xlsx, CSV .csv, PDF .pdf)
+    // =========================================================================
+    const exportDropdown = document.getElementById("exportDropdown");
+    document.getElementById("btnExportMenu").addEventListener("click", (e) => {
+      e.stopPropagation();
+      exportDropdown.classList.toggle("hidden");
+    });
+    document.addEventListener("click", () => exportDropdown.classList.add("hidden"));
+
+    function buildExportPayload() {
+      const isOpd = state.profile?.role === "OPD";
+      const monHeaders = ["ID", "Kode BPS", "Nama Indikator", "Kanal Data", "OPD / Sumber", "Periode", "Template v2", "Status Aliran", "Skor QC", "Status QC", "Catatan"];
+      const monRows = state.indicators.map(i => {
         const qc = getQcSummary(i);
-        const row = [i.id, i.kode, i.nama, (KANAL_META[i.kanal] || KANAL_META.OPD).label, i.opd, i.periode, i.template, i.status, `${qc.score}/6`, qc.label, i.notes || ""]
-          .map(v => `"${String(v).replace(/"/g, '""')}"`);
-        lines.push(row.join(","));
+        return [i.id, i.kode, i.nama, (KANAL_META[i.kanal] || KANAL_META.OPD).label, i.opd, i.periode, i.template, i.status, `${qc.score}/6`, qc.label, i.notes || ""];
+      });
+
+      const rawHeaders = ["Indikator ID", "Kelompok", "Komoditas / Uraian", "Tahun", "Triwulan", "Nilai Utama", "Satuan", "Harga Produsen", "QoQ (%)", "Anomali", "Catatan Fenomena"];
+      const rawRows = state.rawEntries.map(r => [
+        r.indikator_id, r.kelompok || "", r.komoditas, r.tahun, `TW ${r.triwulan}`,
+        r.nilai_utama !== null ? Number(r.nilai_utama) : "", r.satuan_utama || "",
+        r.harga_produsen !== null ? Number(r.harga_produsen) : "",
+        r.qoq_pct !== null ? Number(r.qoq_pct) : "",
+        r.anomali_flag ? "YA" : "TIDAK", r.catatan_fenomena || ""
+      ]);
+
+      return { isOpd, monHeaders, monRows, rawHeaders, rawRows };
+    }
+
+    // 1) Export Excel (.xlsx) — Multi-Sheet (Monitoring QC + Raw Data OPD)
+    document.getElementById("btnExportExcel").addEventListener("click", () => {
+      exportDropdown.classList.add("hidden");
+      const { isOpd, monHeaders, monRows, rawHeaders, rawRows } = buildExportPayload();
+      const wb = XLSX.utils.book_new();
+      if (!isOpd) {
+        const wsMon = XLSX.utils.aoa_to_sheet([monHeaders, ...monRows]);
+        wsMon["!cols"] = [{ wch: 12 }, { wch: 10 }, { wch: 42 }, { wch: 24 }, { wch: 32 }, { wch: 12 }, { wch: 22 }, { wch: 20 }, { wch: 10 }, { wch: 18 }, { wch: 35 }];
+        XLSX.utils.book_append_sheet(wb, wsMon, "Monitoring_QC");
+      }
+      const wsRaw = XLSX.utils.aoa_to_sheet([rawHeaders, ...rawRows]);
+      wsRaw["!cols"] = [{ wch: 12 }, { wch: 18 }, { wch: 28 }, { wch: 8 }, { wch: 10 }, { wch: 14 }, { wch: 12 }, { wch: 16 }, { wch: 10 }, { wch: 10 }, { wch: 36 }];
+      XLSX.utils.book_append_sheet(wb, wsRaw, "Raw_Data_OPD");
+
+      const fname = isOpd
+        ? `Raw_Data_OPD_SINTESA_TUBA_${state.tahun}_TW${state.triwulan}.xlsx`
+        : `Rekap_SINTESA_TUBA_${state.tahun}_TW${state.triwulan}.xlsx`;
+      XLSX.writeFile(wb, fname);
+      showToast(`Berhasil mengunduh Excel: ${fname}`);
+    });
+
+    // 2) Export CSV (.csv)
+    document.getElementById("btnExportCsv").addEventListener("click", () => {
+      exportDropdown.classList.add("hidden");
+      const { isOpd, monHeaders, monRows, rawHeaders, rawRows } = buildExportPayload();
+      const useRaw = isOpd || state.activeTab === "rawdata";
+      const headers = useRaw ? rawHeaders : monHeaders;
+      const rows = useRaw ? rawRows : monRows;
+      const lines = [headers.join(",")];
+      rows.forEach(r => {
+        lines.push(r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
       });
       const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `Rekap_Monitoring_QC_SINTESA_TUBA_${state.tahun}_TW${state.triwulan}.csv`;
+      a.download = useRaw
+        ? `Raw_Data_OPD_SINTESA_TUBA_${state.tahun}_TW${state.triwulan}.csv`
+        : `Rekap_Monitoring_QC_SINTESA_TUBA_${state.tahun}_TW${state.triwulan}.csv`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast("Rekap Monitoring & QC berhasil diekspor ke CSV");
+      showToast("Data berhasil diekspor ke CSV");
+    });
+
+    // 3) Export PDF (.pdf) — Landscape Executive Report
+    document.getElementById("btnExportPdf").addEventListener("click", () => {
+      exportDropdown.classList.add("hidden");
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast("Library PDF belum siap, coba muat ulang halaman.");
+        return;
+      }
+      const { isOpd, monRows, rawRows } = buildExportPayload();
+      const useRaw = isOpd || state.activeTab === "rawdata";
+      const doc = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+
+      doc.setFontSize(13);
+      doc.setTextColor(27, 54, 93);
+      doc.text("SINTESA TUBA — BPS KABUPATEN TULANG BAWANG", 14, 14);
+      doc.setFontSize(9.5);
+      doc.setTextColor(71, 85, 105);
+      const subtitle = useRaw
+        ? `Laporan Raw Data Aktual OPD · Tahun ${state.tahun} (Dicetak: ${new Date().toLocaleDateString("id-ID")})`
+        : `Laporan Monitoring Pemasukan & Penjaminan Kualitas (QC) · Tahun ${state.tahun} TW ${state.triwulan} (Dicetak: ${new Date().toLocaleDateString("id-ID")})`;
+      doc.text(subtitle, 14, 20);
+
+      if (useRaw) {
+        doc.autoTable({
+          startY: 25,
+          head: [["ID", "Kelompok", "Komoditas / Uraian", "Periode", "Nilai Utama", "Harga Produsen", "QoQ (%)", "Catatan"]],
+          body: rawRows.map(r => [r[0], r[1], r[2], `${r[3]} ${r[4]}`, `${r[5]} ${r[6]}`, r[7] !== "" ? `Rp${Number(r[7]).toLocaleString("id-ID")}` : "-", r[8] !== "" ? `${r[8]}%` : "-", r[10]]),
+          styles: { fontSize: 7.5, cellPadding: 2 },
+          headStyles: { fillColor: [27, 54, 93], textColor: 255, fontStyle: "bold" },
+          alternateRowStyles: { fillColor: [248, 250, 252] }
+        });
+      } else {
+        doc.autoTable({
+          startY: 25,
+          head: [["ID", "Indikator", "Kanal Data", "OPD / Sumber", "Periode", "Status Aliran", "Skor QC", "Status QC"]],
+          body: monRows.map(r => [r[0], r[2], r[3], r[4], r[5], r[7], r[8], r[9]]),
+          styles: { fontSize: 7.5, cellPadding: 2 },
+          headStyles: { fillColor: [27, 54, 93], textColor: 255, fontStyle: "bold" },
+          alternateRowStyles: { fillColor: [248, 250, 252] }
+        });
+      }
+
+      const fname = useRaw
+        ? `Laporan_Raw_Data_SINTESA_TUBA_${state.tahun}_TW${state.triwulan}.pdf`
+        : `Laporan_Monitoring_QC_SINTESA_TUBA_${state.tahun}_TW${state.triwulan}.pdf`;
+      doc.save(fname);
+      showToast(`Berhasil mengunduh PDF: ${fname}`);
     });
 
     // Check existing session on load
