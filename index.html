@@ -300,53 +300,100 @@
       </section>
 
       <!-- ===================================================================== -->
-      <!-- TAB 2: RAW DATA OPD & UPLOAD EXCEL / FORM INPUT (LIVE SUPABASE)       -->
+      <!-- TAB 2: RAW DATA OPD & UPLOAD EXCEL / SPREADSHEET ENTRI MASSAL         -->
       <!-- ===================================================================== -->
       <section id="panelRawdata" class="hidden space-y-5">
         <!-- INPUT & UPLOAD PANEL (VISIBLE FOR OPD & BPS) -->
         <div id="opdInputCard" class="hidden bg-white rounded-xl p-4 border-2 border-teal-200 shadow-sm space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <span class="text-[10.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-teal-100 text-teal-800">Panel Input &amp; Kirim Data OPD (Live)</span>
-              <h2 class="text-sm font-bold text-[#1B365D] mt-1">Unggah Excel Standar Dummy v2 (T1–T14) atau Input Langsung</h2>
-              <p class="text-xs text-slate-500">Sistem otomatis memeriksa angka numerik murni dan menghitung lonjakan QoQ &gt; &plusmn;30% sebelum disimpan ke database.</p>
+              <span class="text-[10.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-teal-100 text-teal-800">Panel Input &amp; Sinkronisasi Data OPD (Live)</span>
+              <h2 class="text-sm font-bold text-[#1B365D] mt-1">Entri Massal (Spreadsheet Online) atau Unggah Excel Standar Dummy v2</h2>
+              <p class="text-xs text-slate-500">Isi seluruh komoditas langsung dalam 1 halaman atau unduh template Excel resmi instansi Anda, lalu simpan otomatis ke database.</p>
             </div>
-            <div class="inline-flex bg-slate-100 p-1 rounded-lg gap-1 text-xs">
-              <button id="btnModeExcel" type="button" class="px-3 py-1 rounded font-semibold bg-[#1B365D] text-white cursor-pointer">Unggah Excel (.xlsx)</button>
-              <button id="btnModeForm" type="button" class="px-3 py-1 rounded font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer">Form Input Cepat</button>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="templateSelect" aria-label="Pilih Template Standar v2" class="text-xs font-semibold border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50 text-[#1B365D] focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+              <button id="btnDownloadTemplate" type="button" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs px-3 py-1.5 rounded-lg shadow-sm transition cursor-pointer">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                <span id="btnDownloadTemplateLabel">Unduh Template Excel</span>
+              </button>
+              <div class="inline-flex bg-slate-100 p-1 rounded-lg gap-1 text-xs">
+                <button id="btnModeGrid" type="button" class="px-3 py-1 rounded font-semibold bg-[#1B365D] text-white cursor-pointer">Tabel Entri Massal</button>
+                <button id="btnModeExcel" type="button" class="px-3 py-1 rounded font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer">Unggah Excel (.xlsx)</button>
+              </div>
             </div>
           </div>
 
-          <!-- MODE A: EXCEL UPLOAD -->
-          <div id="excelUploadPane" class="space-y-3 text-xs">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
-              <div>
-                <label for="excelIndikatorSelect" class="block font-bold text-slate-700 mb-1">1. Pilih Indikator Tujuan</label>
-                <select id="excelIndikatorSelect" class="w-full border border-slate-300 rounded-lg px-2.5 py-2"></select>
+          <!-- MODE A (DEFAULT): INLINE SPREADSHEET GRID (1 HALAMAN SEMUA KOMODITAS) -->
+          <div id="gridEntryPane" class="space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+              <div id="gridGroupPills" class="flex flex-wrap gap-1.5"></div>
+              <input id="gridSearchInput" type="text" placeholder="Cari komoditas di tabel..." class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white w-52 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+
+            <div class="overflow-x-auto max-h-[420px] custom-scroll border border-slate-200 rounded-xl">
+              <table class="min-w-full text-xs text-left">
+                <thead id="gridTableHead" class="bg-[#1B365D] text-white sticky top-0 z-10 text-[10.5px] uppercase"></thead>
+                <tbody id="gridTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+              </table>
+            </div>
+
+            <!-- MULTI-FENOMENA DINAMIS -->
+            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-xs font-bold text-amber-900">Catatan Fenomena Triwulan Berjalan (Bisa Lebih dari 1)</h3>
+                  <p class="text-[11px] text-amber-800">Wajib tuliskan penjelasan fenomena terutama untuk komoditas dengan lonjakan QoQ &gt; &plusmn;30%.</p>
+                </div>
+                <button id="btnAddFenomena" type="button" class="inline-flex items-center gap-1 bg-amber-600 hover:bg-amber-700 text-white font-semibold text-[11px] px-2.5 py-1.5 rounded-lg transition cursor-pointer">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  <span>Tambah Fenomena</span>
+                </button>
               </div>
+              <div id="fenomenaListContainer" class="space-y-2"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <span id="gridDirtyInfo" class="text-[11px] text-slate-500">Isi atau ubah angka langsung di sel tabel di atas, lalu klik Simpan untuk sinkron ke Supabase.</span>
+              <button id="btnSaveGridAll" type="button" class="inline-flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs px-4 py-2 rounded-lg shadow-sm transition cursor-pointer">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span>Simpan Semua Perubahan &amp; Kirim ke BPS</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- MODE B: UNGGAH FILE EXCEL (.xlsx) -->
+          <div id="excelUploadPane" class="hidden space-y-3 text-xs">
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-emerald-900 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <label for="excelFileInput" class="block font-bold text-slate-700 mb-1">2. Pilih File Excel Standar Dummy v2 (.xlsx)</label>
+                <strong>Langkah 1:</strong> Klik tombol hijau <strong>Unduh Template Excel</strong> di kanan atas agar format kolom, nama komoditas, dan ID TPPED 100% sesuai Standar Dummy v2.
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+              <div class="md:col-span-2">
+                <label for="excelFileInput" class="block font-bold text-slate-700 mb-1">Langkah 2: Pilih File Excel yang Sudah Diisi (.xlsx)</label>
                 <input id="excelFileInput" type="file" accept=".xlsx,.xls" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50" />
               </div>
               <div>
                 <button id="btnSaveExcelPreview" type="button" disabled class="w-full bg-teal-600 hover:bg-teal-700 disabled:opacity-40 text-white font-bold py-2 px-3 rounded-lg transition cursor-pointer">
-                  3. Simpan ke Database &amp; Kirim ke BPS
+                  Langkah 3: Simpan &amp; Kirim ke BPS
                 </button>
               </div>
             </div>
             <div id="excelPreviewBox" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
               <div id="excelPreviewSummary" class="font-semibold text-[#1B365D]"></div>
-              <div class="overflow-x-auto max-h-48 custom-scroll">
+              <div class="overflow-x-auto max-h-52 custom-scroll">
                 <table class="min-w-full text-[11px] text-left">
                   <thead class="bg-slate-200/70 text-slate-700">
                     <tr>
+                      <th class="px-2 py-1">ID TPPED</th>
                       <th class="px-2 py-1">Kelompok</th>
                       <th class="px-2 py-1">Komoditas / Uraian</th>
                       <th class="px-2 py-1 text-right">TW</th>
                       <th class="px-2 py-1 text-right">Nilai Utama</th>
                       <th class="px-2 py-1">Satuan</th>
                       <th class="px-2 py-1 text-right">Harga Produsen</th>
-                      <th class="px-2 py-1">Status Parse</th>
+                      <th class="px-2 py-1">Status</th>
                     </tr>
                   </thead>
                   <tbody id="excelPreviewBody" class="divide-y divide-slate-200"></tbody>
@@ -354,85 +401,50 @@
               </div>
             </div>
           </div>
-
-          <!-- MODE B: QUICK FORM -->
-          <form id="quickRawForm" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-            <div class="sm:col-span-2">
-              <label class="block font-bold text-slate-700 mb-1">Indikator *</label>
-              <select id="rawIndikatorSelect" required class="w-full border border-slate-300 rounded-lg px-2.5 py-2"></select>
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Triwulan (2026) *</label>
-              <select id="rawTriwulan" class="w-full border border-slate-300 rounded-lg px-2.5 py-2">
-                <option value="1">Triwulan I</option>
-                <option value="2">Triwulan II</option>
-                <option value="3" selected>Triwulan III</option>
-                <option value="4">Triwulan IV</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Kelompok / Sub-Indikator</label>
-              <input id="rawKelompok" type="text" placeholder="Contoh: Tanaman Pangan" class="w-full border border-slate-300 rounded-lg px-2.5 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Komoditas / Uraian *</label>
-              <input id="rawKomoditas" required type="text" placeholder="Contoh: Padi Sawah" class="w-full border border-slate-300 rounded-lg px-2.5 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Nilai Utama (Angka) *</label>
-              <input id="rawNilai" required type="number" step="any" placeholder="150642" class="w-full border border-slate-300 rounded-lg px-2.5 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Satuan Utama *</label>
-              <input id="rawSatuan" required type="text" placeholder="Ton / Miliar Rp / Orang" class="w-full border border-slate-300 rounded-lg px-2.5 py-2" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Harga Produsen (Rp/Ton, opsional)</label>
-              <input id="rawHarga" type="number" step="any" placeholder="6500000" class="w-full border border-slate-300 rounded-lg px-2.5 py-2" />
-            </div>
-            <div class="sm:col-span-3">
-              <label class="block font-bold text-slate-700 mb-1">Penjelasan Fenomena / Catatan</label>
-              <input id="rawFenomena" type="text" placeholder="Contoh: Panen raya MT 1 & program Oplah" class="w-full border border-slate-300 rounded-lg px-2.5 py-2" />
-            </div>
-            <div class="flex items-end">
-              <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2 px-3 rounded-lg transition cursor-pointer">
-                Simpan Baris Data
-              </button>
-            </div>
-          </form>
         </div>
 
-        <!-- LIVE RAW DATA EXPLORER -->
+        <!-- LIVE RAW DATA EXPLORER & GRAFIK KOMODITAS -->
         <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-base font-bold text-[#1B365D]">Eksplorasi Raw Data Aktual OPD (Triwulan Berjalan 2026)</h2>
-              <p class="text-xs text-slate-500">Menampilkan data yang tersimpan di tabel <code>raw_data_entries</code> Supabase secara real-time.</p>
+              <h2 class="text-base font-bold text-[#1B365D]">Eksplorasi Grafik &amp; Detail Raw Data Aktual (Triwulan Berjalan 2026)</h2>
+              <p class="text-xs text-slate-500">Pilih <strong>ID TPPED</strong> dan <strong>Kelompok / Sub-Indikator</strong> untuk menampilkan grafik komoditas (Top 5 tertinggi atau seluruh komoditas) beserta tabel rincian lengkap.</p>
             </div>
-            <select id="rawFilterIndikator" class="text-xs border border-slate-300 rounded-lg px-3 py-2 font-semibold text-[#1B365D] focus:outline-none focus:ring-2 focus:ring-teal-500">
-              <option value="">Semua Indikator yang Terisi</option>
-            </select>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="rawFilterIndikator" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2 font-semibold text-[#1B365D] max-w-[260px] focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+              <select id="rawFilterKelompok" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2 font-semibold text-teal-800 max-w-[230px] focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+              <div class="inline-flex bg-slate-100 p-1 rounded-lg gap-1 text-[11px]" id="rawChartLimitToggle">
+                <button data-limit="top5" type="button" class="rawlimit-btn px-2.5 py-1 rounded font-semibold bg-[#1B365D] text-white cursor-pointer">Top 5 Tertinggi</button>
+                <button data-limit="all" type="button" class="rawlimit-btn px-2.5 py-1 rounded font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer">Semua Komoditas</button>
+              </div>
+            </div>
           </div>
 
           <div class="bg-slate-50/70 rounded-xl p-4 border border-slate-200">
-            <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center justify-between mb-2 flex-wrap gap-2">
               <h3 id="rawChartTitle" class="text-sm font-bold text-[#1B365D]">Grafik Seri Triwulanan 2026</h3>
-              <span id="rawChartCount" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700">0 baris</span>
+              <span id="rawChartCount" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700">0 komoditas</span>
             </div>
-            <div class="relative h-72"><canvas id="chartRawData"></canvas></div>
+            <div class="relative h-80"><canvas id="chartRawData"></canvas></div>
           </div>
 
           <div class="overflow-x-auto custom-scroll border border-slate-200 rounded-xl">
+            <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between flex-wrap gap-2">
+              <span class="text-xs font-bold text-[#1B365D]">Tabel Detail Lengkap Seluruh Komoditas (Sesuai Filter Terpilih)</span>
+              <span id="rawDetailTableCount" class="text-[11px] text-slate-500">0 komoditas</span>
+            </div>
             <table class="min-w-full text-xs text-left">
               <thead class="bg-slate-50 text-slate-600 uppercase text-[10.5px] font-bold border-b border-slate-200">
                 <tr>
-                  <th class="px-3 py-2.5">Indikator</th>
+                  <th class="px-3 py-2.5">ID TPPED</th>
                   <th class="px-3 py-2.5">Kelompok &amp; Komoditas</th>
-                  <th class="px-3 py-2.5 text-center">Periode</th>
-                  <th class="px-3 py-2.5 text-right">Nilai Utama</th>
+                  <th class="px-3 py-2.5 text-right">TW I</th>
+                  <th class="px-3 py-2.5 text-right">TW II</th>
+                  <th class="px-3 py-2.5 text-right">TW III</th>
+                  <th class="px-3 py-2.5 text-right">TW IV</th>
                   <th class="px-3 py-2.5 text-right">Harga Produsen</th>
-                  <th class="px-3 py-2.5 text-right">QoQ (%)</th>
-                  <th class="px-3 py-2.5">Catatan Fenomena &amp; QC</th>
+                  <th class="px-3 py-2.5 text-right">QoQ Terakhir</th>
+                  <th class="px-3 py-2.5">Status QC &amp; Fenomena</th>
                 </tr>
               </thead>
               <tbody id="rawTableBody" class="divide-y divide-slate-100"></tbody>
@@ -700,6 +712,8 @@
       PROV_BPS: { label: "Terusan Prov & Survei BPS", badge: "badge-prov" }
     };
 
+    const TEMPLATE_SPECS_V2 = {"T1 - Paket LRA": {"name": "T1 - Paket LRA", "opdIds": ["OPD_BPKAD", "OPD_LINTAS_APBN"], "hasHarga": false, "satuanHarga": "", "rows": [{"id": "TPPED-019", "kelompok": "Rek. 4", "komoditas": "PENDAPATAN DAERAH (Total APBD)", "satuan": "Rupiah"}, {"id": "TPPED-019", "kelompok": "Rek. 5", "komoditas": "BELANJA DAERAH (Total APBD)", "satuan": "Rupiah"}, {"id": "TPPED-020", "kelompok": "Rek. 5.2.03", "komoditas": "Belanja Modal Gedung dan Bangunan (Konstruksi)", "satuan": "Rupiah"}, {"id": "TPPED-020", "kelompok": "Rek. 5.2.04", "komoditas": "Belanja Modal Jalan, Jaringan, dan Irigasi (Konstruksi)", "satuan": "Rupiah"}, {"id": "TPPED-021", "kelompok": "Rek. 5.1.01", "komoditas": "Belanja Pegawai APBD (Konsolidasi Seluruh OPD)", "satuan": "Rupiah"}, {"id": "TPPED-022", "kelompok": "Rek. 4.1.01.19.003", "komoditas": "PBJT - Jasa Perhotelan (Pajak Hotel)", "satuan": "Rupiah"}, {"id": "TPPED-023", "kelompok": "Rek. 4.1.01.19.001.00001", "komoditas": "PBJT - Restoran", "satuan": "Rupiah"}, {"id": "TPPED-023", "kelompok": "Rek. 4.1.01.19.001.00002", "komoditas": "PBJT - Penyedia Jasa Boga atau Katering", "satuan": "Rupiah"}, {"id": "TPPED-024", "kelompok": "Rek. 4.1.01.09", "komoditas": "Pajak Reklame APBD", "satuan": "Rupiah"}, {"id": "TPPED-025", "kelompok": "Rek. 4.1.01.19.004", "komoditas": "PBJT - Jasa Parkir", "satuan": "Rupiah"}, {"id": "TPPED-025", "kelompok": "Rek. 4.1.02.01.004", "komoditas": "Retribusi Pelayanan Parkir di Tepi Jalan Umum", "satuan": "Rupiah"}, {"id": "TPPED-025", "kelompok": "Rek. 4.1.02.02.014", "komoditas": "Retribusi Penyediaan Tempat Khusus Parkir di Luar Badan Jalan", "satuan": "Rupiah"}, {"id": "TPPED-026", "kelompok": "Rek. 4.1.01.19.005", "komoditas": "PBJT - Jasa Kesenian dan Hiburan", "satuan": "Rupiah"}, {"id": "TPPED-027", "kelompok": "Rek. 4.1.02.01.005", "komoditas": "Retribusi Pelayanan Pasar", "satuan": "Rupiah"}, {"id": "TPPED-027", "kelompok": "Rek. 4.1.02.02.012", "komoditas": "Retribusi Penyediaan Tempat Kegiatan Usaha berupa Pasar", "satuan": "Rupiah"}, {"id": "TPPED-028", "kelompok": "Rek. 4.1.02.01.002", "komoditas": "Retribusi Pelayanan Persampahan / Kebersihan", "satuan": "Rupiah"}, {"id": "TPPED-029", "kelompok": "Rek. 5.1.05.07", "komoditas": "Belanja Hibah Bantuan Keuangan kepada Partai Politik", "satuan": "Rupiah"}, {"id": "TPPED-030", "kelompok": "Rek. 4.1.01.12", "komoditas": "Pajak Air Tanah (Proxy LRA Kab untuk 030018)", "satuan": "Rupiah"}, {"id": "TPPED-047", "kelompok": "Rek. 4.1.01.14", "komoditas": "Pajak Mineral Bukan Logam dan Batuan (Resmi Target 030014)", "satuan": "Rupiah"}, {"id": "TPPED-015", "kelompok": "Rek. NON-APBD", "komoditas": "Belanja Pegawai & Penyusutan APBN Non-APBD (5 OPD Sektoral)", "satuan": "Rupiah"}]}, "T2 - Pertanian": {"name": "T2 - Pertanian", "opdIds": ["OPD_PERTANIAN"], "hasHarga": true, "satuanHarga": "Rp/Ton", "rows": [{"id": "TPPED-002", "kelompok": "Tanaman Pangan & Palawija", "komoditas": "Padi Sawah", "satuan": "Ton"}, {"id": "TPPED-002", "kelompok": "Tanaman Pangan & Palawija", "komoditas": "Padi Ladang", "satuan": "Ton"}, {"id": "TPPED-002", "kelompok": "Tanaman Pangan & Palawija", "komoditas": "Jagung", "satuan": "Ton"}, {"id": "TPPED-002", "kelompok": "Tanaman Pangan & Palawija", "komoditas": "Ubi Kayu", "satuan": "Ton"}, {"id": "TPPED-002", "kelompok": "Tanaman Pangan & Palawija", "komoditas": "Kedelai", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Semusim", "komoditas": "Bawang Daun", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Semusim", "komoditas": "Petsai/Sawi", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Semusim", "komoditas": "Bayam", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Semusim", "komoditas": "Cabai Besar/CW/Teropong", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Semusim", "komoditas": "Cabai Keriting", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Semusim", "komoditas": "Cabai Rawit", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Semusim", "komoditas": "Jamur Tiram", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Semusim", "komoditas": "Semangka", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Semusim", "komoditas": "Melon", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Semusim", "komoditas": "Tomat", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Semusim", "komoditas": "Terung", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Semusim", "komoditas": "Mentimun", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Semusim", "komoditas": "Kangkung", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Semusim", "komoditas": "Kacang Panjang", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Semusim", "komoditas": "Buncis", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Tahunan", "komoditas": "Alpukat", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Tahunan", "komoditas": "Belimbing", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Tahunan", "komoditas": "Buah Naga", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Tahunan", "komoditas": "Durian", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Tahunan", "komoditas": "Jambu Air", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Tahunan", "komoditas": "Jambu Biji", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Tahunan", "komoditas": "Jeruk Siam/Keprok", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Tahunan", "komoditas": "Lengkeng", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Tahunan", "komoditas": "Mangga", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Tahunan", "komoditas": "Nanas", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Tahunan", "komoditas": "Nangka/Cempedak", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Tahunan", "komoditas": "Pepaya", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Tahunan", "komoditas": "Pisang", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Tahunan", "komoditas": "Rambutan", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Tahunan", "komoditas": "Sawo", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Tahunan", "komoditas": "Sirsak", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Tahunan", "komoditas": "Sukun", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Tahunan", "komoditas": "Melinjo", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Tahunan", "komoditas": "Petai", "satuan": "Ton"}, {"id": "TPPED-003", "kelompok": "Hortikultura Tahunan", "komoditas": "Jengkol", "satuan": "Ton"}, {"id": "TPPED-001", "kelompok": "Perkebunan Semusim", "komoditas": "Tebu", "satuan": "Ton"}, {"id": "TPPED-001", "kelompok": "Perkebunan", "komoditas": "Karet", "satuan": "Ton"}, {"id": "TPPED-001", "kelompok": "Perkebunan", "komoditas": "Kelapa Sawit", "satuan": "Ton"}, {"id": "TPPED-001", "kelompok": "Perkebunan", "komoditas": "Kelapa Dalam", "satuan": "Ton"}, {"id": "TPPED-001", "kelompok": "Perkebunan", "komoditas": "Kopi Robusta", "satuan": "Ton"}, {"id": "TPPED-001", "kelompok": "Perkebunan", "komoditas": "Kakao", "satuan": "Ton"}]}, "T3 - Ternak": {"name": "T3 - Ternak", "opdIds": ["OPD_PETERNAKAN"], "hasHarga": true, "satuanHarga": "Rp/Satuan", "rows": [{"id": "TPPED-004", "kelompok": "Produksi Peternakan (Daging Murni/Skeletal, Jeroan & Variasi)", "komoditas": "Sapi Potong Lokal", "satuan": "Ton"}, {"id": "TPPED-004", "kelompok": "Produksi Peternakan (Daging Murni/Skeletal, Jeroan & Variasi)", "komoditas": "Sapi Potong Ex-Impor", "satuan": "Ton"}, {"id": "TPPED-004", "kelompok": "Produksi Peternakan (Daging Murni/Skeletal, Jeroan & Variasi)", "komoditas": "Sapi Perah", "satuan": "Ton"}, {"id": "TPPED-004", "kelompok": "Produksi Peternakan (Daging Murni/Skeletal, Jeroan & Variasi)", "komoditas": "Kerbau", "satuan": "Ton"}, {"id": "TPPED-004", "kelompok": "Produksi Peternakan (Daging Murni/Skeletal, Jeroan & Variasi)", "komoditas": "Kambing", "satuan": "Ton"}, {"id": "TPPED-004", "kelompok": "Produksi Peternakan (Daging Murni/Skeletal, Jeroan & Variasi)", "komoditas": "Domba", "satuan": "Ton"}, {"id": "TPPED-004", "kelompok": "Produksi Peternakan (Daging Murni/Skeletal, Jeroan & Variasi)", "komoditas": "Ayam Buras", "satuan": "Ton"}, {"id": "TPPED-004", "kelompok": "Produksi Peternakan (Daging Murni/Skeletal, Jeroan & Variasi)", "komoditas": "Ayam Ras", "satuan": "Ton"}, {"id": "TPPED-004", "kelompok": "Produksi Peternakan (Susu)", "komoditas": "Sapi Perah", "satuan": "Ton"}, {"id": "TPPED-004", "kelompok": "Produksi Peternakan (Susu)", "komoditas": "Kerbau Perah", "satuan": "Ton"}, {"id": "TPPED-004", "kelompok": "Produksi Peternakan (Susu)", "komoditas": "Kambing Perah", "satuan": "Ton"}, {"id": "TPPED-004", "kelompok": "Pemotongan Peternakan", "komoditas": "Sapi Potong", "satuan": "Ekor"}, {"id": "TPPED-004", "kelompok": "Pemotongan Peternakan", "komoditas": "Kerbau Potong", "satuan": "Ekor"}, {"id": "TPPED-004", "kelompok": "Pemotongan Peternakan", "komoditas": "Kambing Potong", "satuan": "Ekor"}, {"id": "TPPED-004", "kelompok": "Pemotongan Peternakan", "komoditas": "Domba", "satuan": "Ekor"}, {"id": "TPPED-004", "kelompok": "Pemotongan Unggas", "komoditas": "Ayam Buras", "satuan": "Ekor"}, {"id": "TPPED-004", "kelompok": "Pemotongan Unggas", "komoditas": "Ayam Ras", "satuan": "Ekor"}, {"id": "TPPED-005", "kelompok": "Populasi Peternakan", "komoditas": "Sapi Potong", "satuan": "Ekor"}, {"id": "TPPED-005", "kelompok": "Populasi Peternakan", "komoditas": "Kerbau Potong", "satuan": "Ekor"}, {"id": "TPPED-005", "kelompok": "Populasi Peternakan", "komoditas": "Kambing Potong", "satuan": "Ekor"}, {"id": "TPPED-005", "kelompok": "Populasi Peternakan", "komoditas": "Kambing Perah", "satuan": "Ekor"}, {"id": "TPPED-005", "kelompok": "Populasi Peternakan", "komoditas": "Domba", "satuan": "Ekor"}, {"id": "TPPED-005", "kelompok": "Populasi Peternakan", "komoditas": "Babi", "satuan": "Ekor"}, {"id": "TPPED-005", "kelompok": "Populasi Peternakan", "komoditas": "Kuda", "satuan": "Ekor"}, {"id": "TPPED-005", "kelompok": "Populasi Unggas (030054)", "komoditas": "Ayam Buras", "satuan": "Ekor"}, {"id": "TPPED-005", "kelompok": "Populasi Unggas (030054)", "komoditas": "Ayam Ras Petelur", "satuan": "Ekor"}, {"id": "TPPED-005", "kelompok": "Populasi Unggas (030054)", "komoditas": "Ayam Ras Pedaging", "satuan": "Ekor"}, {"id": "TPPED-005", "kelompok": "Populasi Unggas (030054)", "komoditas": "Itik", "satuan": "Ekor"}, {"id": "TPPED-005", "kelompok": "Populasi Unggas (030054)", "komoditas": "Kelinci", "satuan": "Ekor"}, {"id": "TPPED-005", "kelompok": "Populasi Unggas (030054)", "komoditas": "Puyuh", "satuan": "Ekor"}, {"id": "TPPED-005", "kelompok": "Populasi Unggas (030054)", "komoditas": "Itik Manila", "satuan": "Ekor"}]}, "T4 - Ikan": {"name": "T4 - Ikan", "opdIds": ["OPD_PERIKANAN"], "hasHarga": true, "satuanHarga": "Rp/Ton", "rows": [{"id": "TPPED-006", "kelompok": "Produksi Perikanan Budidaya (030008)", "komoditas": "Cakalang", "satuan": "Ton"}, {"id": "TPPED-006", "kelompok": "Produksi Perikanan Budidaya (030008)", "komoditas": "Bandeng", "satuan": "Ton"}, {"id": "TPPED-006", "kelompok": "Produksi Perikanan Budidaya (030008)", "komoditas": "Nila", "satuan": "Ton"}, {"id": "TPPED-006", "kelompok": "Produksi Perikanan Budidaya (030008)", "komoditas": "Kepiting", "satuan": "Ton"}, {"id": "TPPED-006", "kelompok": "Produksi Perikanan Budidaya (030008)", "komoditas": "Udang Vaname", "satuan": "Ton"}, {"id": "TPPED-006", "kelompok": "Produksi Perikanan Budidaya (030008)", "komoditas": "Udang Windu", "satuan": "Ton"}, {"id": "TPPED-006", "kelompok": "Produksi Perikanan Budidaya (030008)", "komoditas": "Rajungan", "satuan": "Ton"}, {"id": "TPPED-006", "kelompok": "Produksi Perikanan Budidaya (030008)", "komoditas": "Kerang darah", "satuan": "Ton"}, {"id": "TPPED-006", "kelompok": "Produksi Perikanan Budidaya (030008)", "komoditas": "Kerang hijau", "satuan": "Ton"}, {"id": "TPPED-006", "kelompok": "Produksi Perikanan Budidaya (030008)", "komoditas": "Cumi", "satuan": "Ton"}, {"id": "TPPED-006", "kelompok": "Produksi Perikanan Budidaya (030008)", "komoditas": "Patin", "satuan": "Ton"}, {"id": "TPPED-006", "kelompok": "Produksi Perikanan Budidaya (030008)", "komoditas": "Lele", "satuan": "Ton"}, {"id": "TPPED-006", "kelompok": "Produksi Perikanan Budidaya (030008)", "komoditas": "Gurame", "satuan": "Ton"}, {"id": "TPPED-006", "kelompok": "Produksi Perikanan Budidaya (030008)", "komoditas": "Mas", "satuan": "Ton"}, {"id": "TPPED-006", "kelompok": "Produksi Perikanan Budidaya (030008)", "komoditas": "Gabus", "satuan": "Ton"}, {"id": "TPPED-006", "kelompok": "Produksi Perikanan Budidaya (030008)", "komoditas": "Toman", "satuan": "Ton"}, {"id": "TPPED-006", "kelompok": "Produksi Perikanan Budidaya (030008)", "komoditas": "Ikan Lainnya", "satuan": "Ton"}, {"id": "TPPED-006", "kelompok": "Produksi Perikanan (030008)", "komoditas": "Perikanan Tangkap (Laut & Perairan Umum)", "satuan": "Ton"}, {"id": "TPPED-039", "kelompok": "Tambak & Biota Budidaya (Tahunan)", "komoditas": "Penambahan Luas Area Tambak", "satuan": "Ha"}]}, "T5 - Kes": {"name": "T5 - Kes", "opdIds": ["OPD_DINKES"], "hasHarga": false, "satuanHarga": "", "rows": [{"id": "TPPED-007", "kelompok": "Kesehatan — Pasien Rawat Inap (Dinkes+RSUD)", "komoditas": "RS/Klinik Pemerintah", "satuan": "Orang"}, {"id": "TPPED-007", "kelompok": "Kesehatan — Pasien Rawat Inap (Dinkes+RSUD)", "komoditas": "RS/Klinik Swasta", "satuan": "Orang"}, {"id": "TPPED-007", "kelompok": "Kesehatan — Pasien Rawat Jalan (Dinkes+RSUD)", "komoditas": "RS/Klinik Pemerintah", "satuan": "Orang"}, {"id": "TPPED-007", "kelompok": "Kesehatan — Pasien Rawat Jalan (Dinkes+RSUD)", "komoditas": "RS/Klinik Swasta", "satuan": "Orang"}, {"id": "TPPED-007", "kelompok": "Kesehatan — Bed Occupancy Rate (BOR) (0-100%)", "komoditas": "RS Pemerintah", "satuan": "Persen (%)"}, {"id": "TPPED-007", "kelompok": "Kesehatan — Bed Occupancy Rate (BOR) (0-100%)", "komoditas": "RS Swasta", "satuan": "Persen (%)"}, {"id": "TPPED-008", "kelompok": "Kesehatan — Faskes (030039)", "komoditas": "Rumah Sakit Umum", "satuan": "Unit"}, {"id": "TPPED-008", "kelompok": "Kesehatan — Faskes (030039)", "komoditas": "Rumah Sakit Khusus", "satuan": "Unit"}, {"id": "TPPED-008", "kelompok": "Kesehatan — Faskes (030039)", "komoditas": "Puskesmas (Rawat Inap)", "satuan": "Unit"}, {"id": "TPPED-008", "kelompok": "Kesehatan — Faskes (030039)", "komoditas": "Puskesmas (Non-Rawat Inap)", "satuan": "Unit"}, {"id": "TPPED-008", "kelompok": "Kesehatan — Faskes (030039)", "komoditas": "Klinik Pratama & Posyandu", "satuan": "Unit"}]}, "T6 - Dik": {"name": "T6 - Dik", "opdIds": ["OPD_DISDIKBUD"], "hasHarga": false, "satuanHarga": "", "rows": [{"id": "TPPED-042", "kelompok": "Pendidikan PAUD/TK/Sederajat (Disdikbud Kab)", "komoditas": "Jumlah Siswa PAUD/TK Negeri", "satuan": "Siswa"}, {"id": "TPPED-042", "kelompok": "Pendidikan PAUD/TK/Sederajat (Disdikbud Kab)", "komoditas": "Jumlah Siswa PAUD/TK Swasta", "satuan": "Siswa"}, {"id": "TPPED-042", "kelompok": "Pendidikan SD/Sederajat (Disdikbud Kab / Kemenag)", "komoditas": "Jumlah Siswa SD/MI Negeri", "satuan": "Siswa"}, {"id": "TPPED-042", "kelompok": "Pendidikan SD/Sederajat (Disdikbud Kab / Kemenag)", "komoditas": "Jumlah Siswa SD/MI Swasta", "satuan": "Siswa"}, {"id": "TPPED-042", "kelompok": "Pendidikan SMP/Sederajat (Disdikbud Kab / Kemenag)", "komoditas": "Jumlah Siswa SMP/MTs Negeri", "satuan": "Siswa"}, {"id": "TPPED-042", "kelompok": "Pendidikan SMP/Sederajat (Disdikbud Kab / Kemenag)", "komoditas": "Jumlah Siswa SMP/MTs Swasta", "satuan": "Siswa"}, {"id": "TPPED-042", "kelompok": "Pendidikan SMA/SMK/Sederajat (BPS Provinsi Lampung)", "komoditas": "Jumlah Siswa SMA/SMK/MA Negeri", "satuan": "Siswa"}, {"id": "TPPED-042", "kelompok": "Pendidikan SMA/SMK/Sederajat (BPS Provinsi Lampung)", "komoditas": "Jumlah Siswa SMA/SMK/MA Swasta", "satuan": "Siswa"}, {"id": "TPPED-042", "kelompok": "Pendidikan Tinggi (Survei Rutin Nerwilis BPS Kab)", "komoditas": "Jumlah Mahasiswa PTN", "satuan": "Mahasiswa"}, {"id": "TPPED-042", "kelompok": "Pendidikan Tinggi (Survei Rutin Nerwilis BPS Kab)", "komoditas": "Jumlah Mahasiswa PTS", "satuan": "Mahasiswa"}]}, "T7 - Sos": {"name": "T7 - Sos", "opdIds": ["OPD_DINSOS"], "hasHarga": false, "satuanHarga": "", "rows": [{"id": "TPPED-013", "kelompok": "Sosial — Bansos (Dinsos)", "komoditas": "Jumlah Penerima Bantuan Sosial (Bansos) Tunai", "satuan": "KPM / Orang"}, {"id": "TPPED-013", "kelompok": "Sosial — Bansos (Dinsos)", "komoditas": "Nilai Bantuan Sosial (Bansos) yang Disalurkan", "satuan": "Rupiah"}, {"id": "TPPED-013", "kelompok": "Sosial — Bansos (Dinsos)", "komoditas": "Jumlah Penerima Bantuan Pangan Non Tunai (BPNT)", "satuan": "KPM / Orang"}, {"id": "TPPED-013", "kelompok": "Sosial — Bansos (Dinsos)", "komoditas": "Nilai Bantuan Pangan Non Tunai (BPNT) yang Disalurkan", "satuan": "Rupiah"}, {"id": "TPPED-013", "kelompok": "Sosial — Bansos (Dinsos)", "komoditas": "Jumlah Penerima PKH", "satuan": "KPM / Orang"}, {"id": "TPPED-037", "kelompok": "Sosial — DTSEN (Tahunan)", "komoditas": "Jumlah Rumah Tangga/Keluarga Terdata DTSEN (Agregat)", "satuan": "Keluarga"}, {"id": "TPPED-038", "kelompok": "Sosial — Orsos (Tahunan)", "komoditas": "Jumlah Lembaga/Organisasi Sosial Aktif Terdaftar", "satuan": "Lembaga"}]}, "T8 - Kesbang": {"name": "T8 - Kesbang", "opdIds": ["OPD_KESBANGPOL"], "hasHarga": false, "satuanHarga": "", "rows": [{"id": "TPPED-036", "kelompok": "Kesbangpol — Ormas (030043)", "komoditas": "Jumlah Ormas Terdaftar — Sektor Sosial", "satuan": "Ormas"}, {"id": "TPPED-036", "kelompok": "Kesbangpol — Ormas (030043)", "komoditas": "Jumlah Ormas Terdaftar — Sektor Keagamaan", "satuan": "Ormas"}, {"id": "TPPED-036", "kelompok": "Kesbangpol — Ormas (030043)", "komoditas": "Jumlah Ormas Terdaftar — Sektor Pendidikan", "satuan": "Ormas"}, {"id": "TPPED-036", "kelompok": "Kesbangpol — Ormas (030043)", "komoditas": "Jumlah Ormas Terdaftar — Sektor Politik", "satuan": "Ormas"}]}, "T9 - Konst-Jalan": {"name": "T9 - Konst-Jalan", "opdIds": ["OPD_PUPR", "OPD_SETDA_PBJ"], "hasHarga": false, "satuanHarga": "", "rows": [{"id": "TPPED-010", "kelompok": "Panjang Jalan (Perkerasan)", "komoditas": "Jalan Aspal", "satuan": "km"}, {"id": "TPPED-010", "kelompok": "Panjang Jalan (Perkerasan)", "komoditas": "Jalan Beton", "satuan": "km"}, {"id": "TPPED-010", "kelompok": "Panjang Jalan (Perkerasan)", "komoditas": "Jalan Kerikil", "satuan": "km"}, {"id": "TPPED-010", "kelompok": "Panjang Jalan (Perkerasan)", "komoditas": "Jalan Tanah", "satuan": "km"}, {"id": "TPPED-010", "kelompok": "Panjang Jalan (Perkerasan)", "komoditas": "Jalan Lainnya", "satuan": "km"}, {"id": "TPPED-010", "kelompok": "Panjang Jalan (Kondisi)", "komoditas": "Kondisi Baik", "satuan": "km"}, {"id": "TPPED-010", "kelompok": "Panjang Jalan (Kondisi)", "komoditas": "Kondisi Sedang", "satuan": "km"}, {"id": "TPPED-010", "kelompok": "Panjang Jalan (Kondisi)", "komoditas": "Kondisi Rusak Ringan", "satuan": "km"}, {"id": "TPPED-010", "kelompok": "Panjang Jalan (Kondisi)", "komoditas": "Kondisi Rusak Berat", "satuan": "km"}, {"id": "TPPED-009", "kelompok": "Dinas PUPR", "komoditas": "Proyek Penyelenggaraan Jalan & Jembatan Kab.", "satuan": "Juta Rupiah"}, {"id": "TPPED-009", "kelompok": "Dinas PUPR", "komoditas": "Proyek Bangunan Gedung, Irigasi & Konstruksi Lainnya", "satuan": "Juta Rupiah"}, {"id": "TPPED-033", "kelompok": "Bagian PBJ Setda", "komoditas": "Realisasi Pengadaan Pekerjaan Konstruksi (Tender/Non-Tender)", "satuan": "Juta Rupiah"}, {"id": "TPPED-033", "kelompok": "Bagian PBJ Setda", "komoditas": "Realisasi Pengadaan Barang & Jasa Lainnya", "satuan": "Juta Rupiah"}, {"id": "TPPED-031", "kelompok": "Dinas PUPR", "komoditas": "Lampiran DKH Proyek Terealisasi 3 Thn Terakhir (Jml Dokumen & Nilai)", "satuan": "Juta Rupiah"}, {"id": "TPPED-032", "kelompok": "Dinas PUPR", "komoditas": "Lampiran AHSP Melekat pada DKH Proyek (Jml Dokumen & Nilai)", "satuan": "Juta Rupiah"}]}, "T10 - Investasi-Perizinan": {"name": "T10 - Investasi-Perizinan", "opdIds": ["OPD_DPMPTSP"], "hasHarga": false, "satuanHarga": "", "rows": [{"id": "TPPED-011", "kelompok": "Investasi (DPMPTSP)", "komoditas": "Realisasi Investasi PMA", "satuan": "Proyek"}, {"id": "TPPED-011", "kelompok": "Investasi (DPMPTSP)", "komoditas": "Realisasi Investasi PMDN", "satuan": "Proyek"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Online Single Submission Risk Based Approach (OSS-RBA)", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Pembangunan Bangunan Gedung (PBG)", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Surat Izin Praktik Nutrisionis", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "IZIN MENDIRIKAN RUMAH SAKIT", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "SURAT IZIN PENYELENGGARAAN OPTIKAL", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "IZIN PENYELENGGARAAN REKLAME", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Surat Izin Praktik Fisioterapis (SIPF)", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Surat Izin Praktik Radiografer", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "IZIN OPERASIONAL PUSAT KESEHATAN MASYARAKAT", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Surat Izin Praktik Penata Anestesi", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Surat Izin Praktik Apoteker (SIPA)", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Surat Izin Praktik Bidan (SIPB)", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Surat Izin Apotik (SIA)", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Sertifikat Pangan Industri Rumah Tangga (P-IRT)", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "SURAT IZIN PRAKTIK TENAGA TEKNIS KEFARMASIAN (SIPTTK)", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Surat Izin Praktik Dokter Gigi", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Surat Izin Praktik Dokter Gigi Spesialis", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Surat Izin Praktik Dokter Umum", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Surat Izin Praktik Dokter Spesialis", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Surat Izin Praktik Perawat (SIPP)", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Surat Izin Praktik Perawat Gigi (SIPPG)", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "SURAT IZIN PRAKTIK TENAGA GIZI (SIPTGz)", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "IZIN OPERASIONAL KLINIK", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Surat Izin Praktik Tenaga Sanitarian", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "SURAT IZIN PRAKTIK TUKANG GIGI (SIPTG)", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Surat Izin Praktik Ahli Teknologi Laboratorium Medik", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "IZIN OPERASIONAL RUMAH SAKIT", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Surat Izin Toko Obat", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Surat Izin Praktik Akupuntur Terapis", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "PERSETUJUAN PENDAFTARAN USAHA PETERNAKAN", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Rekomendasi Izin Usaha Industri", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "IZIN MENDIRIKAN KLINIK", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Rekomendasi Izin Perluasan Industri", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "REKOMENDASI TANDA DAFTAR BAGI PEMBUDIDAYA IKAN KECIL", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "REKOMENDASI IZIN PEMBUKAAN KANTOR CABANG KOPERASI SIMPAN PINJAM", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "REKOMENDASI IZIN PEMBUKAAN KANTOR CABANG PEMBANTU KOPERASI SIMPAN PINJAM", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "REKOMENDASI IZIN PEMBUKAAN KANTOR KAS KOPERASI SIMPAN PINJAM", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "IZIN USAHA TOKO MODERN (IUTM)", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "SURAT TANDA PENDAFTARAN WARALABA (STPW)", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "PERSETUJUAN HASIL ANALISIS DAMPAK LALU LINTAS", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "PENGESAHAN RPTKA", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "IZIN LEMBAGA PELATIHAN KERJA", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "TANDA DAFTAR GUDANG (TDG)", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Rekomendasi Izin Usaha Perkebunan", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Rekomendasi Izin Rumah Potong Hewan", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "REKOMENDASI TANDA DAFTAR USAHA PARIWISATA", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "IZIN PRAKTEK PELAYANAN MEDIK VETERINER", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Rekomendasi Izin Usaha Peternakan", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "PERSETUJUAN IZIN USAHA HORTIKULTURA", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "IZIN PRAKTEK PELAYANAN PARAMEDIK VETERINER", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "IZIN USAHA VETERINER", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Izin Mendirikan Bangunan (IMB)", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Izin Mendirikan Bangunan Menara Tower", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Rekomendasi Izin Penyelenggaraan Angkutan Orang", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Izin Lingkungan (UKL-UPL)", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Rekomendasi Izin Usaha Perikanan", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Rekomendasi Izin Koperasi Simpan Pinjam", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "PERSETUJUAN IZIN PENDIRIAN PROGRAM ATAU SATUAN PENDIDIKAN FORMAL", "satuan": "Izin"}, {"id": "TPPED-011", "kelompok": "Perizinan (DPMPTSP)", "komoditas": "Izin Penelitian", "satuan": "Izin"}, {"id": "TPPED-012", "kelompok": "Sarpras & Aset (DPMPTSP/BPKAD)", "komoditas": "Nilai Investasi Sarpras Pemda & Jumlah Aset Perusahaan", "satuan": "-"}]}, "T11 - SDM": {"name": "T11 - SDM", "opdIds": ["OPD_BKPSDM"], "hasHarga": false, "satuanHarga": "", "rows": [{"id": "TPPED-014", "kelompok": "Kepegawaian menurut Jabatan (BKPSDM)", "komoditas": "Eselon II/a", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Jabatan (BKPSDM)", "komoditas": "Eselon II/b", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Jabatan (BKPSDM)", "komoditas": "Eselon III/a", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Jabatan (BKPSDM)", "komoditas": "Eselon III/b", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Jabatan (BKPSDM)", "komoditas": "Eselon IV/a", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Jabatan (BKPSDM)", "komoditas": "Eselon IV/b", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Jabatan (BKPSDM)", "komoditas": "Fungsional Lainnya", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Jabatan (BKPSDM)", "komoditas": "Fungsional Kesehatan", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Jabatan (BKPSDM)", "komoditas": "Fungsional Guru", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Jabatan (BKPSDM)", "komoditas": "Pelaksana", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Pendidikan (BKPSDM)", "komoditas": "Sampai dengan SD", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Pendidikan (BKPSDM)", "komoditas": "SMP/Sederajat", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Pendidikan (BKPSDM)", "komoditas": "SMA/Sederajat", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Pendidikan (BKPSDM)", "komoditas": "Diploma I,II/Akta I,II", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Pendidikan (BKPSDM)", "komoditas": "Diploma III/Akta III/Sarjana Muda", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Pendidikan (BKPSDM)", "komoditas": "Sarjana/Doktor/Ph.D", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Pangkat/Golongan/Ruang (BKPSDM)", "komoditas": "I/A (Juru Muda)", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Pangkat/Golongan/Ruang (BKPSDM)", "komoditas": "I/B (Juru Muda Tingkat I)", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Pangkat/Golongan/Ruang (BKPSDM)", "komoditas": "I/C (Juru)", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Pangkat/Golongan/Ruang (BKPSDM)", "komoditas": "I/D (Juru Tingkat I)", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Pangkat/Golongan/Ruang (BKPSDM)", "komoditas": "II/A (Pengatur Muda)", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Pangkat/Golongan/Ruang (BKPSDM)", "komoditas": "II/B (Pengatur Muda Tingkat I)", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Pangkat/Golongan/Ruang (BKPSDM)", "komoditas": "II/C (Pengatur)", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Pangkat/Golongan/Ruang (BKPSDM)", "komoditas": "II/D (Pengatur Tingkat I)", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Pangkat/Golongan/Ruang (BKPSDM)", "komoditas": "III/A (Penata Muda)", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Pangkat/Golongan/Ruang (BKPSDM)", "komoditas": "III/B (Penata Muda Tingkat I)", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Pangkat/Golongan/Ruang (BKPSDM)", "komoditas": "III/C (Penata)", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Pangkat/Golongan/Ruang (BKPSDM)", "komoditas": "III/D (Penata Tingkat I)", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Pangkat/Golongan/Ruang (BKPSDM)", "komoditas": "IV/A (Pembina)", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Pangkat/Golongan/Ruang (BKPSDM)", "komoditas": "IV/B (Pembina Tingkat I)", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Pangkat/Golongan/Ruang (BKPSDM)", "komoditas": "IV/C (Pembina Utama Muda)", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Pangkat/Golongan/Ruang (BKPSDM)", "komoditas": "IV/D (Pembina Utama Madya)", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian menurut Pangkat/Golongan/Ruang (BKPSDM)", "komoditas": "IV/E (Pembina Utama)", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Dinas Pendidikan dan Kebudayaan", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Dinas Kepemudaan, Olahraga dan Pariwisata", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Dinas Kesehatan", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "RSUD Menggala", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Dinas Pekerjaan Umum dan Penataan Ruang", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Satuan Polisi Pamong Praja", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Badan Penanggulangan Bencana Daerah", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Dinas Pemadam Kebakaran dan Penyelamatan", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Dinas Sosial", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Dinas Tenaga Kerja dan Transmigrasi", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Dinas Pengendalian Penduduk, KB, Pemberdayaan Perempuan dan PA", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Dinas Lingkungan Hidup", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Dinas Kependudukan dan Pencatatan Sipil", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Dinas Pemberdayaan Masyarakat dan Kampung", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Dinas Perhubungan", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Dinas Komunikasi dan Informatika", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Dinas Koperasi, Usaha Kecil Menengah dan Perdagangan", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Dinas Penanaman Modal dan Pelayanan Terpadu Satu Pintu", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Dinas Perpustakaan dan Kearsipan", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Dinas Perikanan", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Dinas Peternakan dan Kesehatan Hewan", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Dinas Ketahanan Pangan, Tanaman Pangan, Hortikultura dan Perkebunan", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Sekretariat Daerah", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Sekretariat Dewan Perwakilan Rakyat Daerah", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Badan Perencanaan Pembangunan, Riset dan Inovasi Daerah", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Badan Pengelolaan Keuangan dan Aset Daerah", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Badan Pendapatan Daerah", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Badan Kepegawaian dan Pengembangan Sumber Daya Manusia", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Inspektorat", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Kecamatan Menggala", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Kecamatan Banjar Agung", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Kecamatan Gedung Aji", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Kecamatan Rawa Jitu Selatan", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Kecamatan Gedung Meneng", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Kecamatan Penawar Tama", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Kecamatan Rawa Jitu Timur", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Kecamatan Banjar Margo", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Kecamatan Penawar Aji", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Kecamatan Menggala Timur", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Kecamatan Rawa Pitu", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Kecamatan Banjar Baru", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Kecamatan Dente Teladas", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Kecamatan Meraksa Aji", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Kecamatan Gedung Aji Baru", "satuan": "Orang"}, {"id": "TPPED-014", "kelompok": "Kepegawaian per Dinas / Kecamatan (BKPSDM)", "komoditas": "Badan Kesatuan Bangsa dan Politik Daerah", "satuan": "Orang"}]}, "T12 - UMKM": {"name": "T12 - UMKM", "opdIds": ["OPD_DISKOP_UMKM"], "hasHarga": false, "satuanHarga": "", "rows": [{"id": "TPPED-035", "kelompok": "UMKM — Usulan Rapat (Diskop UKM)", "komoditas": "Jumlah Unit UMKM Aktif (Mikro)", "satuan": "Unit Usaha"}, {"id": "TPPED-035", "kelompok": "UMKM — Usulan Rapat (Diskop UKM)", "komoditas": "Jumlah Unit UMKM Aktif (Kecil)", "satuan": "Unit Usaha"}, {"id": "TPPED-035", "kelompok": "UMKM — Usulan Rapat (Diskop UKM)", "komoditas": "Jumlah Unit UMKM Aktif (Menengah)", "satuan": "Unit Usaha"}, {"id": "TPPED-035", "kelompok": "UMKM — Usulan Rapat (Diskop UKM)", "komoditas": "Estimasi Nilai Produksi / Omzet UMKM Binaan", "satuan": "Juta Rupiah"}]}, "T13 - DLH": {"name": "T13 - DLH", "opdIds": ["OPD_DLH"], "hasHarga": false, "satuanHarga": "", "rows": [{"id": "TPPED-034", "kelompok": "Volume Sampah/Limbah yang Diolah (DLH)", "komoditas": "TPA (Tempat Pemrosesan Akhir)", "satuan": "Ton"}, {"id": "TPPED-034", "kelompok": "Volume Sampah/Limbah yang Diolah (DLH)", "komoditas": "Bank Sampah", "satuan": "Ton"}, {"id": "TPPED-034", "kelompok": "Volume Sampah/Limbah yang Diolah (DLH)", "komoditas": "Kompos / Pengolahan Organik", "satuan": "Ton"}]}, "T14 - Terusan Prov & BPS": {"name": "T14 - Terusan Prov & BPS", "opdIds": ["SRC_BPS_PROV", "SRC_BPS_PRODUKSI", "SRC_BPS_HARGA"], "hasHarga": false, "satuanHarga": "", "rows": [{"id": "TPPED-016", "kelompok": "Samsat — Kendaraan Baru (030022)", "komoditas": "Alat Berat", "satuan": "Unit"}, {"id": "TPPED-016", "kelompok": "Samsat — Kendaraan Baru (030022)", "komoditas": "Blind Van/Delivery Van", "satuan": "Unit"}, {"id": "TPPED-016", "kelompok": "Samsat — Kendaraan Baru (030022)", "komoditas": "Bus", "satuan": "Unit"}, {"id": "TPPED-016", "kelompok": "Samsat — Kendaraan Baru (030022)", "komoditas": "Jeep", "satuan": "Unit"}, {"id": "TPPED-016", "kelompok": "Samsat — Kendaraan Baru (030022)", "komoditas": "Light Truck", "satuan": "Unit"}, {"id": "TPPED-016", "kelompok": "Samsat — Kendaraan Baru (030022)", "komoditas": "Microbus", "satuan": "Unit"}, {"id": "TPPED-016", "kelompok": "Samsat — Kendaraan Baru (030022)", "komoditas": "Minibus", "satuan": "Unit"}, {"id": "TPPED-016", "kelompok": "Samsat — Kendaraan Baru (030022)", "komoditas": "Pick Up", "satuan": "Unit"}, {"id": "TPPED-016", "kelompok": "Samsat — Kendaraan Baru (030022)", "komoditas": "Sedan", "satuan": "Unit"}, {"id": "TPPED-016", "kelompok": "Samsat — Kendaraan Baru (030022)", "komoditas": "Truck", "satuan": "Unit"}, {"id": "TPPED-016", "kelompok": "Samsat — Kendaraan Baru (030022)", "komoditas": "Sepeda Motor Roda 2", "satuan": "Unit"}, {"id": "TPPED-016", "kelompok": "Samsat — Kendaraan Baru (030022)", "komoditas": "Sepeda Motor Roda 3", "satuan": "Unit"}, {"id": "TPPED-016", "kelompok": "Samsat — Kendaraan Baru (030022)", "komoditas": "Mobil Penumpang Roda 3", "satuan": "Unit"}, {"id": "TPPED-016", "kelompok": "Samsat — Kendaraan Baru (030022)", "komoditas": "Double Cabin", "satuan": "Unit"}, {"id": "TPPED-016", "kelompok": "Samsat — Kendaraan Baru (030022)", "komoditas": "Tronton", "satuan": "Unit"}, {"id": "TPPED-016", "kelompok": "Samsat — Kendaraan Baru (030022)", "komoditas": "Tractor Head", "satuan": "Unit"}, {"id": "TPPED-016", "kelompok": "Samsat — Kendaraan Baru (030022)", "komoditas": "Kendaraan Bermotor Listrik Roda 4", "satuan": "Unit"}, {"id": "TPPED-016", "kelompok": "Samsat — Kendaraan Baru (030022)", "komoditas": "Kendaraan Bermotor Listrik Roda 2", "satuan": "Unit"}, {"id": "TPPED-016", "kelompok": "Samsat — Kendaraan Baru (030022)", "komoditas": "Sepeda Motor Roda 3 Penumpang", "satuan": "Unit"}, {"id": "TPPED-016", "kelompok": "Samsat — Kendaraan Baru (030022)", "komoditas": "Pick Up Box", "satuan": "Unit"}, {"id": "TPPED-016", "kelompok": "Samsat — Kendaraan Baru (030022)", "komoditas": "Mobil Barang Roda 3", "satuan": "Unit"}, {"id": "TPPED-016", "kelompok": "Samsat — Kendaraan Baru (030022)", "komoditas": "Ambulance", "satuan": "Unit"}, {"id": "TPPED-016", "kelompok": "Samsat — Kendaraan Baru (030022)", "komoditas": "Pemadam Kebakaran", "satuan": "Unit"}, {"id": "TPPED-043", "kelompok": "Kehutanan — Survei Produksi (Pendekatan Industri Hasil Kehutanan)", "komoditas": "Produksi Hasil Hutan Kayu (Tulang Bawang)", "satuan": "m3"}, {"id": "TPPED-043", "kelompok": "Kehutanan — Survei Produksi (Pendekatan Industri Hasil Kehutanan)", "komoditas": "Produksi Hasil Hutan Non-Kayu (Tulang Bawang)", "satuan": "Ton"}, {"id": "TPPED-044", "kelompok": "Pelabuhan — Survei SIMOPPEL (Tim Survei Harga)", "komoditas": "Nilai Bongkar Muat Kapal di Pelabuhan & Terminal (Agregat Triwulanan)", "satuan": "Juta Rupiah"}, {"id": "TPPED-045", "kelompok": "Pelabuhan — Survei SIMOPPEL (Tim Survei Harga)", "komoditas": "Volume Bongkar Muat Kapal di Pelabuhan & Terminal (Agregat Triwulanan)", "satuan": "Ton"}, {"id": "TPPED-046", "kelompok": "Pelabuhan — Survei SIMOPPEL (Tim Survei Harga)", "komoditas": "Jumlah Kapal Angkutan Pelabuhan Asal-Tujuan (Agregat Triwulanan)", "satuan": "Unit / Call"}]}};
+
     let state = {
       user: null,
       profile: null,
@@ -715,7 +729,11 @@
       sectorSort: "share",
       sogMode: "bubble",
       editingId: null,
-      parsedExcelRows: []
+      parsedExcelRows: [],
+      selectedTemplate: "T2 - Pertanian",
+      gridGroupFilter: "ALL",
+      fenomenaList: [{ komoditas: "", keterangan: "" }],
+      rawChartLimit: "top5"
     };
 
     const charts = {};
@@ -842,9 +860,17 @@
       const opdSelNew = document.getElementById("newOpdId");
       opdSelNew.innerHTML = state.opdMaster.map(o => `<option value="${o.id}">${o.nama_instansi}</option>`).join("");
 
-      const indOpts = state.indicators.map(i => `<option value="${i.id}">${i.id} · ${i.template} — ${i.nama.slice(0, 52)}</option>`).join("");
-      document.getElementById("excelIndikatorSelect").innerHTML = indOpts;
-      document.getElementById("rawIndikatorSelect").innerHTML = indOpts;
+      // Populate Template selector based on role (OPD sees their own templates; BPS sees all T1-T14)
+      const tplSel = document.getElementById("templateSelect");
+      const allTplNames = Object.keys(TEMPLATE_SPECS_V2);
+      const allowedTpls = (state.profile?.role === "OPD" && state.profile.opd_id)
+        ? allTplNames.filter(n => (TEMPLATE_SPECS_V2[n].opdIds || []).includes(state.profile.opd_id))
+        : allTplNames;
+      const finalTpls = allowedTpls.length > 0 ? allowedTpls : allTplNames;
+      if (!finalTpls.includes(state.selectedTemplate)) state.selectedTemplate = finalTpls[0];
+      tplSel.innerHTML = finalTpls.map(n => `<option value="${n}" ${n === state.selectedTemplate ? "selected" : ""}>${n}</option>`).join("");
+      tplSel.disabled = finalTpls.length === 1;
+      document.getElementById("btnDownloadTemplateLabel").textContent = `Unduh Template (${state.selectedTemplate.split(" - ")[0]})`;
 
       if (state.activeTab === "monitoring") renderMonitoring();
       if (state.activeTab === "rawdata") renderRawData();
@@ -978,75 +1004,282 @@
     }
 
     // =========================================================================
-    // 4. TAB 2: RENDER RAW DATA & EXCEL PARSER (SHEETJS)
+    // 4. TAB 2: SPREADSHEET ENTRI MASSAL, DOWNLOAD TEMPLATE v2, & GRAFIK LENGKAP
     // =========================================================================
-    function renderRawData() {
-      const sel = document.getElementById("rawFilterIndikator");
-      const currentVal = sel.value;
-      const indIdsWithData = [...new Set(state.rawEntries.map(r => r.indikator_id))];
-      const indLookup = {};
-      state.indicators.forEach(i => { indLookup[i.id] = i; });
+    function renderFenomenaList() {
+      const box = document.getElementById("fenomenaListContainer");
+      if (!box) return;
+      box.innerHTML = state.fenomenaList.map((f, idx) => `
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2 rounded-lg border border-amber-200">
+          <input type="text" data-fen-idx="${idx}" data-fen-field="komoditas" value="${(f.komoditas || "").replace(/"/g, "&quot;")}" placeholder="Komoditas / Kelompok (misal: Padi Sawah / Alpukat)" class="fen-input sm:col-span-4 border border-slate-300 rounded-md px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-amber-400 focus:outline-none" />
+          <input type="text" data-fen-idx="${idx}" data-fen-field="keterangan" value="${(f.keterangan || "").replace(/"/g, "&quot;")}" placeholder="Tuliskan penjelasan fenomena lapangan (cuaca, harga, program, dll.)..." class="fen-input sm:col-span-7 border border-slate-300 rounded-md px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-amber-400 focus:outline-none" />
+          <button type="button" data-fen-del="${idx}" class="btn-del-fen sm:col-span-1 text-red-600 hover:bg-red-50 border border-red-200 rounded-md py-1.5 font-bold text-xs cursor-pointer" title="Hapus fenomena">&times;</button>
+        </div>
+      `).join("");
+    }
 
-      sel.innerHTML = '<option value="">Semua Indikator yang Terisi</option>' + indIdsWithData.map(id => {
-        const info = indLookup[id];
-        return `<option value="${id}">${id} — ${info ? info.nama.slice(0, 48) : id}</option>`;
-      }).join("");
-      if (indIdsWithData.includes(currentVal)) sel.value = currentVal;
+    function renderEntryGrid() {
+      const spec = TEMPLATE_SPECS_V2[state.selectedTemplate];
+      if (!spec) return;
+      document.getElementById("btnDownloadTemplateLabel").textContent = `Unduh Template (${spec.name.split(" - ")[0]})`;
 
-      const filterId = sel.value;
-      const rows = filterId ? state.rawEntries.filter(r => r.indikator_id === filterId) : state.rawEntries;
-      document.getElementById("rawChartCount").textContent = `${rows.length} baris data`;
-      document.getElementById("rawChartTitle").textContent = filterId && indLookup[filterId]
-        ? `Seri Triwulanan 2026: ${indLookup[filterId].nama}`
-        : "Ringkasan Seri Triwulanan 2026 (Komoditas Utama)";
-
-      // Group by komoditas for chart
-      const byKom = {};
-      rows.forEach(r => {
-        const key = `${r.komoditas} (${r.satuan_utama})`;
-        if (!byKom[key]) byKom[key] = [null, null, null, null];
-        if (r.triwulan >= 1 && r.triwulan <= 4) byKom[key][r.triwulan - 1] = Number(r.nilai_utama);
+      // Build lookup of existing Supabase raw_data_entries for fast prefill
+      const existing = {};
+      state.rawEntries.forEach(r => {
+        const key = `${r.indikator_id}||${r.komoditas.toLowerCase()}`;
+        if (!existing[key]) existing[key] = { tw: {}, harga: null, fenomena: "" };
+        existing[key].tw[r.triwulan] = r.nilai_utama;
+        if (r.harga_produsen !== null && r.harga_produsen !== undefined) existing[key].harga = r.harga_produsen;
+        if (r.catatan_fenomena) existing[key].fenomena = r.catatan_fenomena;
       });
-      const palette = ["#0f766e", "#2563eb", "#d97706", "#6366f1", "#dc2626", "#059669"];
-      const datasets = Object.entries(byKom).slice(0, 6).map(([lbl, data], idx) => ({
-        label: lbl,
-        data,
+
+      // Group filter pills
+      const groups = ["ALL", ...new Set(spec.rows.map(r => r.kelompok))];
+      if (!groups.includes(state.gridGroupFilter)) state.gridGroupFilter = "ALL";
+      document.getElementById("gridGroupPills").innerHTML = groups.map(g => {
+        const active = g === state.gridGroupFilter;
+        const lbl = g === "ALL" ? `Semua (${spec.rows.length})` : g;
+        return `<button type="button" data-ggroup="${g.replace(/"/g, "&quot;")}" class="ggroup-pill px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${active ? "bg-[#1B365D] text-white" : "bg-white border border-slate-300 text-slate-700 hover:bg-slate-100"}">${lbl}</button>`;
+      }).join("");
+
+      const q = (document.getElementById("gridSearchInput")?.value || "").trim().toLowerCase();
+      const filteredRows = spec.rows.filter(r => {
+        if (state.gridGroupFilter !== "ALL" && r.kelompok !== state.gridGroupFilter) return false;
+        if (q && !(r.komoditas + " " + r.kelompok + " " + r.id).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const head = document.getElementById("gridTableHead");
+      head.innerHTML = `<tr>
+        <th class="px-2.5 py-2">ID</th>
+        <th class="px-2.5 py-2">Kelompok</th>
+        <th class="px-2.5 py-2">Komoditas / Rincian</th>
+        <th class="px-2 py-2 text-center">Satuan</th>
+        <th class="px-2 py-2 text-right w-24">TW 1</th>
+        <th class="px-2 py-2 text-right w-24">TW 2</th>
+        <th class="px-2 py-2 text-right w-24">TW 3</th>
+        <th class="px-2 py-2 text-right w-24">TW 4</th>
+        ${spec.hasHarga ? `<th class="px-2 py-2 text-right w-28 bg-amber-700">Harga (${spec.satuanHarga})</th>` : ""}
+        <th class="px-2 py-2 text-right">QoQ</th>
+      </tr>`;
+
+      const tbody = document.getElementById("gridTableBody");
+      tbody.innerHTML = filteredRows.map((r, i) => {
+        const key = `${r.id}||${r.komoditas.toLowerCase()}`;
+        const ex = existing[key] || { tw: {}, harga: null };
+        const v1 = ex.tw[1] ?? "";
+        const v2 = ex.tw[2] ?? "";
+        const v3 = ex.tw[3] ?? "";
+        const v4 = ex.tw[4] ?? "";
+        const vh = ex.harga ?? "";
+        // Compute live QoQ from latest two filled quarters
+        const vals = [v1, v2, v3, v4].map(v => v === "" ? null : Number(v));
+        let qoqHtml = '<span class="text-slate-400">-</span>';
+        for (let k = 3; k >= 1; k--) {
+          if (vals[k] !== null && vals[k - 1] !== null && vals[k - 1] > 0) {
+            const pct = ((vals[k] - vals[k - 1]) / vals[k - 1]) * 100;
+            const anom = Math.abs(pct) > 30;
+            qoqHtml = `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${anom ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}">${pct > 0 ? "+" : ""}${pct.toFixed(1)}%</span>`;
+            break;
+          }
+        }
+        return `
+          <tr class="hover:bg-teal-50/40 grid-row" data-ind-id="${r.id}" data-kelompok="${r.kelompok.replace(/"/g, "&quot;")}" data-komoditas="${r.komoditas.replace(/"/g, "&quot;")}" data-satuan="${r.satuan.replace(/"/g, "&quot;")}">
+            <td class="px-2.5 py-1.5 font-bold text-[#1B365D] whitespace-nowrap">${r.id}</td>
+            <td class="px-2.5 py-1.5 text-[11px] text-slate-500 max-w-[140px] truncate" title="${r.kelompok}">${r.kelompok}</td>
+            <td class="px-2.5 py-1.5 font-semibold text-slate-800">${r.komoditas}</td>
+            <td class="px-2 py-1.5 text-center text-[11px] text-slate-500">${r.satuan}</td>
+            <td class="px-1.5 py-1"><input type="number" step="any" data-tw="1" value="${v1}" placeholder="0" class="grid-num w-full text-right border border-slate-300 rounded px-1.5 py-1 bg-amber-50/40 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></td>
+            <td class="px-1.5 py-1"><input type="number" step="any" data-tw="2" value="${v2}" placeholder="0" class="grid-num w-full text-right border border-slate-300 rounded px-1.5 py-1 bg-amber-50/40 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></td>
+            <td class="px-1.5 py-1"><input type="number" step="any" data-tw="3" value="${v3}" placeholder="0" class="grid-num w-full text-right border border-slate-300 rounded px-1.5 py-1 bg-amber-50/40 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></td>
+            <td class="px-1.5 py-1"><input type="number" step="any" data-tw="4" value="${v4}" placeholder="0" class="grid-num w-full text-right border border-slate-300 rounded px-1.5 py-1 bg-amber-50/40 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></td>
+            ${spec.hasHarga ? `<td class="px-1.5 py-1"><input type="number" step="any" data-harga="1" value="${vh}" placeholder="Rp" class="grid-harga w-full text-right border border-amber-300 rounded px-1.5 py-1 bg-amber-50/60 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none" /></td>` : ""}
+            <td class="px-2 py-1.5 text-right qoq-cell whitespace-nowrap">${qoqHtml}</td>
+          </tr>`;
+      }).join("");
+
+      renderFenomenaList();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function downloadOfficialTemplateExcel() {
+      const spec = TEMPLATE_SPECS_V2[state.selectedTemplate];
+      if (!spec) return;
+      const wb = XLSX.utils.book_new();
+      const aoa = [];
+      aoa.push([`TEMPLATE ${spec.name.toUpperCase()} — STANDAR DUMMY TABEL TPPED v2 (KAB. TULANG BAWANG)`]);
+      aoa.push([`Fokus Triwulan Berjalan ${state.tahun} (TW 1–TW 4) | Cut-Off Tanggal 15 | Jangan ubah nama kolom ID TPPED & Komoditas`]);
+      aoa.push([]);
+
+      if (spec.hasHarga) {
+        aoa.push(["ID TPPED", "Wilayah", "Kelompok / Sub-Indikator", "Komoditas / Rincian", "Satuan", "TW 1", "TW 2", "TW 3", "TW 4", `Satuan Harga`, "TW 1 (Harga)", "TW 2 (Harga)", "TW 3 (Harga)", "TW 4 (Harga)", "Penjelasan Fenomena"]);
+        spec.rows.forEach(r => {
+          aoa.push([r.id, "Kab. Tulang Bawang", r.kelompok, r.komoditas, r.satuan, "", "", "", "", spec.satuanHarga, "", "", "", "", ""]);
+        });
+      } else {
+        aoa.push(["ID TPPED", "Wilayah", "Kelompok / Sub-Indikator", "Komoditas / Rincian", "Satuan", "TW 1", "TW 2", "TW 3", "TW 4", "Penjelasan Fenomena"]);
+        spec.rows.forEach(r => {
+          aoa.push([r.id, "Kab. Tulang Bawang", r.kelompok, r.komoditas, r.satuan, "", "", "", "", ""]);
+        });
+      }
+
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws["!cols"] = [
+        { wch: 12 }, { wch: 20 }, { wch: 28 }, { wch: 30 }, { wch: 12 },
+        { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 },
+        { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 34 }
+      ];
+      XLSX.utils.book_append_sheet(wb, ws, spec.name.slice(0, 31));
+      const cleanName = spec.name.replace(/[^A-Za-z0-9_-]+/g, "_");
+      const fname = `Template_v2_${cleanName}_TulangBawang_${state.tahun}.xlsx`;
+      XLSX.writeFile(wb, fname);
+      showToast(`Template Excel berhasil diunduh: ${fname}`);
+    }
+
+    function renderRawData() {
+      if (state.profile?.role === "BPS" || state.profile?.role === "OPD") {
+        renderEntryGrid();
+      }
+
+      // 1) Populate ALL ID TPPED dropdown (not only populated ones!)
+      const selInd = document.getElementById("rawFilterIndikator");
+      const prevInd = selInd.value;
+      const countByInd = {};
+      state.rawEntries.forEach(r => { countByInd[r.indikator_id] = (countByInd[r.indikator_id] || 0) + 1; });
+
+      selInd.innerHTML = '<option value="">Semua ID TPPED (' + state.indicators.length + ' Indikator)</option>' +
+        state.indicators.map(i => {
+          const cnt = countByInd[i.id] || 0;
+          const tag = cnt > 0 ? ` [${cnt} data]` : "";
+          return `<option value="${i.id}">${i.id} · ${i.nama.slice(0, 42)}${tag}</option>`;
+        }).join("");
+      if (state.indicators.some(i => i.id === prevInd)) selInd.value = prevInd;
+      const filterId = selInd.value;
+
+      // 2) Populate ALL Kelompok / Sub-Indikator dropdown (from TEMPLATE_SPECS_V2 + actual raw_data_entries)
+      const selKel = document.getElementById("rawFilterKelompok");
+      const prevKel = selKel.value;
+      const kelSet = new Set();
+      Object.values(TEMPLATE_SPECS_V2).forEach(spec => {
+        spec.rows.forEach(r => {
+          if (!filterId || r.id === filterId) {
+            if (state.profile?.role !== "OPD" || (spec.opdIds || []).includes(state.profile.opd_id)) {
+              kelSet.add(r.kelompok);
+            }
+          }
+        });
+      });
+      state.rawEntries.forEach(r => {
+        if ((!filterId || r.indikator_id === filterId) && r.kelompok) kelSet.add(r.kelompok);
+      });
+      const kelList = [...kelSet].sort();
+      selKel.innerHTML = '<option value="">Semua Kelompok / Sub-Indikator</option>' +
+        kelList.map(k => `<option value="${k.replace(/"/g, "&quot;")}">${k}</option>`).join("");
+      if (kelList.includes(prevKel)) selKel.value = prevKel;
+      const filterKel = selKel.value;
+
+      // Update limit toggle UI
+      document.querySelectorAll(".rawlimit-btn").forEach(btn => {
+        const active = btn.dataset.limit === state.rawChartLimit;
+        btn.className = active
+          ? "rawlimit-btn px-2.5 py-1 rounded font-semibold bg-[#1B365D] text-white cursor-pointer"
+          : "rawlimit-btn px-2.5 py-1 rounded font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer";
+      });
+
+      // Filter raw entries
+      const rows = state.rawEntries.filter(r => {
+        if (filterId && r.indikator_id !== filterId) return false;
+        if (filterKel && (r.kelompok || "") !== filterKel) return false;
+        return true;
+      });
+
+      // Group into pivot by (indikator_id + kelompok + komoditas)
+      const pivotMap = {};
+      rows.forEach(r => {
+        const k = `${r.indikator_id}||${r.kelompok || ""}||${r.komoditas}`;
+        if (!pivotMap[k]) {
+          pivotMap[k] = {
+            indikator_id: r.indikator_id,
+            kelompok: r.kelompok || "-",
+            komoditas: r.komoditas,
+            satuan: r.satuan_utama || "",
+            tw: [null, null, null, null],
+            harga: null,
+            qoq: null,
+            anomali: false,
+            fenomena: ""
+          };
+        }
+        if (r.triwulan >= 1 && r.triwulan <= 4) pivotMap[k].tw[r.triwulan - 1] = Number(r.nilai_utama);
+        if (r.harga_produsen !== null && r.harga_produsen !== undefined) pivotMap[k].harga = Number(r.harga_produsen);
+        if (r.qoq_pct !== null && r.qoq_pct !== undefined) pivotMap[k].qoq = Number(r.qoq_pct);
+        if (r.anomali_flag) pivotMap[k].anomali = true;
+        if (r.catatan_fenomena) pivotMap[k].fenomena = r.catatan_fenomena;
+      });
+
+      const allCommodities = Object.values(pivotMap).map(c => {
+        const maxVal = Math.max(...c.tw.filter(v => v !== null), 0);
+        return { ...c, maxVal };
+      }).sort((a, b) => b.maxVal - a.maxVal);
+
+      const chartItems = state.rawChartLimit === "top5" ? allCommodities.slice(0, 5) : allCommodities;
+      document.getElementById("rawChartCount").textContent = state.rawChartLimit === "top5" && allCommodities.length > 5
+        ? `Menampilkan Top 5 dari ${allCommodities.length} komoditas`
+        : `Menampilkan ${chartItems.length} komoditas`;
+      document.getElementById("rawDetailTableCount").textContent = `${allCommodities.length} komoditas lengkap`;
+
+      const titleParts = [];
+      if (filterId) titleParts.push(filterId);
+      if (filterKel) titleParts.push(filterKel);
+      document.getElementById("rawChartTitle").textContent = titleParts.length > 0
+        ? `Grafik Komoditas 2026: ${titleParts.join(" — ")}`
+        : "Grafik Komoditas Aktual 2026 (Semua Indikator Terisi)";
+
+      const palette = ["#0f766e", "#2563eb", "#d97706", "#6366f1", "#dc2626", "#059669", "#7c3aed", "#db2777", "#0284c7", "#65a30d", "#ea580c", "#475569"];
+      const datasets = chartItems.map((c, idx) => ({
+        label: `${c.komoditas} (${c.satuan})`,
+        data: c.tw,
         backgroundColor: palette[idx % palette.length],
         borderColor: palette[idx % palette.length],
-        tension: 0.3
+        borderRadius: 4
       }));
 
       renderChart("chartRawData", {
         type: "bar",
         data: { labels: ["TW I 2026", "TW II 2026", "TW III 2026", "TW IV 2026"], datasets },
         options: {
-          responsive: true, maintainAspectRatio: false,
+          responsive: true,
+          maintainAspectRatio: false,
           scales: { y: { beginAtZero: true } },
           plugins: { legend: { position: "bottom", labels: { boxWidth: 11, font: { size: 11 } } } }
         }
       });
 
       const tbody = document.getElementById("rawTableBody");
-      if (rows.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">Belum ada baris raw data untuk filter ini. Gunakan Panel Input di atas untuk menambahkan data.</td></tr>';
+      if (allCommodities.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="px-4 py-8 text-center text-slate-500">Belum ada data tersimpan untuk filter ID TPPED / Kelompok ini. Isi lewat <strong>Tabel Entri Massal</strong> atau <strong>Unggah Excel</strong> di atas.</td></tr>';
       } else {
-        tbody.innerHTML = rows.map(r => {
-          const qoqTxt = r.qoq_pct !== null && r.qoq_pct !== undefined ? `${r.qoq_pct > 0 ? "+" : ""}${Number(r.qoq_pct).toFixed(1)}%` : "-";
-          const hargaTxt = r.harga_produsen !== null && r.harga_produsen !== undefined
-            ? `Rp${Number(r.harga_produsen).toLocaleString("id-ID")}`
-            : '<span class="text-amber-600 text-[10.5px]">Belum diisi</span>';
-          const flagBadge = r.anomali_flag
-            ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold mr-1">ANOMALI QoQ</span>'
+        const fmt = (v) => v !== null && v !== undefined ? v.toLocaleString("id-ID", { maximumFractionDigits: 2 }) : "-";
+        tbody.innerHTML = allCommodities.map(c => {
+          const hargaTxt = c.harga !== null ? `Rp${c.harga.toLocaleString("id-ID")}` : '<span class="text-slate-400">-</span>';
+          const qoqTxt = c.qoq !== null ? `${c.qoq > 0 ? "+" : ""}${c.qoq.toFixed(1)}%` : "-";
+          const badge = c.anomali
+            ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold mr-1">ANOMALI</span>'
             : '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold mr-1">OK</span>';
           return `
             <tr class="hover:bg-slate-50">
-              <td class="px-3 py-2 font-bold text-[#1B365D]">${r.indikator_id}</td>
-              <td class="px-3 py-2"><div class="font-semibold text-slate-800">${r.komoditas}</div><div class="text-[10.5px] text-slate-400">${r.kelompok || "-"}</div></td>
-              <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-slate-100 font-medium">${r.tahun} TW ${r.triwulan}</span></td>
-              <td class="px-3 py-2 text-right font-semibold text-slate-800">${Number(r.nilai_utama).toLocaleString("id-ID", { maximumFractionDigits: 2 })} <span class="text-[10.5px] text-slate-400">${r.satuan_utama}</span></td>
+              <td class="px-3 py-2 font-bold text-[#1B365D] whitespace-nowrap">${c.indikator_id}</td>
+              <td class="px-3 py-2">
+                <div class="font-semibold text-slate-800">${c.komoditas} <span class="text-[10.5px] font-normal text-slate-400">(${c.satuan})</span></div>
+                <div class="text-[10.5px] text-slate-400">${c.kelompok}</div>
+              </td>
+              <td class="px-3 py-2 text-right text-slate-700">${fmt(c.tw[0])}</td>
+              <td class="px-3 py-2 text-right text-slate-700">${fmt(c.tw[1])}</td>
+              <td class="px-3 py-2 text-right font-semibold text-slate-800">${fmt(c.tw[2])}</td>
+              <td class="px-3 py-2 text-right text-slate-700">${fmt(c.tw[3])}</td>
               <td class="px-3 py-2 text-right">${hargaTxt}</td>
-              <td class="px-3 py-2 text-right font-medium ${r.anomali_flag ? "text-amber-700 font-bold" : "text-slate-600"}">${qoqTxt}</td>
-              <td class="px-3 py-2 text-slate-600">${flagBadge}${r.catatan_fenomena || "-"}</td>
+              <td class="px-3 py-2 text-right font-medium ${c.anomali ? "text-amber-700 font-bold" : "text-slate-600"}">${qoqTxt}</td>
+              <td class="px-3 py-2 text-slate-600">${badge}${c.fenomena || "-"}</td>
             </tr>`;
         }).join("");
       }
@@ -1368,18 +1601,160 @@
       showToast(`Indikator ${newId} ditambahkan ke database`);
     });
 
-    // Toggle Excel Upload vs Quick Form
-    document.getElementById("btnModeExcel").addEventListener("click", () => {
-      document.getElementById("excelUploadPane").classList.remove("hidden");
-      document.getElementById("quickRawForm").classList.add("hidden");
-      document.getElementById("btnModeExcel").className = "px-3 py-1 rounded font-semibold bg-[#1B365D] text-white cursor-pointer";
-      document.getElementById("btnModeForm").className = "px-3 py-1 rounded font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer";
+    // Template selector & Download Official Excel Template v2
+    document.getElementById("templateSelect").addEventListener("change", (e) => {
+      state.selectedTemplate = e.target.value;
+      state.gridGroupFilter = "ALL";
+      renderEntryGrid();
     });
-    document.getElementById("btnModeForm").addEventListener("click", () => {
+    document.getElementById("btnDownloadTemplate").addEventListener("click", downloadOfficialTemplateExcel);
+
+    // Toggle Inline Spreadsheet Grid vs Excel Upload
+    document.getElementById("btnModeGrid").addEventListener("click", () => {
+      document.getElementById("gridEntryPane").classList.remove("hidden");
       document.getElementById("excelUploadPane").classList.add("hidden");
-      document.getElementById("quickRawForm").classList.remove("hidden");
-      document.getElementById("btnModeForm").className = "px-3 py-1 rounded font-semibold bg-[#1B365D] text-white cursor-pointer";
+      document.getElementById("btnModeGrid").className = "px-3 py-1 rounded font-semibold bg-[#1B365D] text-white cursor-pointer";
       document.getElementById("btnModeExcel").className = "px-3 py-1 rounded font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer";
+    });
+    document.getElementById("btnModeExcel").addEventListener("click", () => {
+      document.getElementById("gridEntryPane").classList.add("hidden");
+      document.getElementById("excelUploadPane").classList.remove("hidden");
+      document.getElementById("btnModeExcel").className = "px-3 py-1 rounded font-semibold bg-[#1B365D] text-white cursor-pointer";
+      document.getElementById("btnModeGrid").className = "px-3 py-1 rounded font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer";
+    });
+
+    // Grid group filter & live search
+    document.getElementById("gridGroupPills").addEventListener("click", (e) => {
+      const btn = e.target.closest(".ggroup-pill");
+      if (btn) { state.gridGroupFilter = btn.dataset.ggroup; renderEntryGrid(); }
+    });
+    document.getElementById("gridSearchInput").addEventListener("input", renderEntryGrid);
+
+    // Live QoQ recalculation while typing in grid cells
+    document.getElementById("gridTableBody").addEventListener("input", (e) => {
+      if (!e.target.classList.contains("grid-num")) return;
+      const tr = e.target.closest("tr.grid-row");
+      if (!tr) return;
+      const vals = [1, 2, 3, 4].map(tw => {
+        const inp = tr.querySelector(`input[data-tw="${tw}"]`);
+        return inp && inp.value !== "" ? Number(inp.value) : null;
+      });
+      let qoqHtml = '<span class="text-slate-400">-</span>';
+      for (let k = 3; k >= 1; k--) {
+        if (vals[k] !== null && vals[k - 1] !== null && vals[k - 1] > 0) {
+          const pct = ((vals[k] - vals[k - 1]) / vals[k - 1]) * 100;
+          const anom = Math.abs(pct) > 30;
+          qoqHtml = `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${anom ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}">${pct > 0 ? "+" : ""}${pct.toFixed(1)}%</span>`;
+          break;
+        }
+      }
+      tr.querySelector(".qoq-cell").innerHTML = qoqHtml;
+    });
+
+    // Multi-Fenomena Dynamic Handlers
+    document.getElementById("btnAddFenomena").addEventListener("click", () => {
+      state.fenomenaList.push({ komoditas: "", keterangan: "" });
+      renderFenomenaList();
+    });
+    document.getElementById("fenomenaListContainer").addEventListener("input", (e) => {
+      if (!e.target.classList.contains("fen-input")) return;
+      const idx = Number(e.target.dataset.fenIdx);
+      const field = e.target.dataset.fenField;
+      if (state.fenomenaList[idx]) state.fenomenaList[idx][field] = e.target.value;
+    });
+    document.getElementById("fenomenaListContainer").addEventListener("click", (e) => {
+      const btn = e.target.closest(".btn-del-fen");
+      if (!btn) return;
+      const idx = Number(btn.dataset.fenDel);
+      if (state.fenomenaList.length > 1) {
+        state.fenomenaList.splice(idx, 1);
+      } else {
+        state.fenomenaList[0] = { komoditas: "", keterangan: "" };
+      }
+      renderFenomenaList();
+    });
+
+    // Save ALL filled rows from Inline Spreadsheet Grid + Multi-Fenomena to Supabase
+    document.getElementById("btnSaveGridAll").addEventListener("click", async () => {
+      const spec = TEMPLATE_SPECS_V2[state.selectedTemplate];
+      const rowsDom = [...document.querySelectorAll("#gridTableBody tr.grid-row")];
+      const fenMap = {};
+      const validFen = state.fenomenaList.filter(f => (f.keterangan || "").trim() !== "");
+      validFen.forEach(f => {
+        const k = (f.komoditas || "").trim().toLowerCase();
+        if (k) fenMap[k] = (fenMap[k] ? fenMap[k] + "; " : "") + f.keterangan.trim();
+      });
+      const generalFen = validFen.map(f => f.komoditas ? `[${f.komoditas}] ${f.keterangan}` : f.keterangan).join(" | ");
+
+      const payload = [];
+      const touchedIndIds = new Set();
+      const indOpdLookup = {};
+      state.indicators.forEach(i => { indOpdLookup[i.id] = i.opd_id; });
+
+      rowsDom.forEach(tr => {
+        const indId = tr.dataset.indId;
+        const kel = tr.dataset.kelompok;
+        const kom = tr.dataset.komoditas;
+        const sat = tr.dataset.satuan;
+        const hargaInp = tr.querySelector("input[data-harga='1']");
+        const hargaVal = hargaInp && hargaInp.value !== "" ? Number(hargaInp.value) : null;
+        const vals = [1, 2, 3, 4].map(tw => {
+          const inp = tr.querySelector(`input[data-tw="${tw}"]`);
+          return inp && inp.value !== "" ? Number(inp.value) : null;
+        });
+
+        vals.forEach((v, idx) => {
+          if (v === null) return;
+          const tw = idx + 1;
+          const prev = idx > 0 ? vals[idx - 1] : null;
+          let qoq = null;
+          let anom = false;
+          if (prev !== null && prev > 0) {
+            qoq = Number((((v - prev) / prev) * 100).toFixed(2));
+            anom = Math.abs(qoq) > 30;
+          }
+          const specificFen = fenMap[kom.toLowerCase()] || fenMap[kel.toLowerCase()] || generalFen;
+          touchedIndIds.add(indId);
+          payload.push({
+            indikator_id: indId,
+            opd_id: indOpdLookup[indId] || state.profile?.opd_id || (spec?.opdIds?.[0] || null),
+            tahun: state.tahun,
+            triwulan: tw,
+            kelompok: kel,
+            komoditas: kom,
+            nilai_utama: v,
+            satuan_utama: sat,
+            harga_produsen: hargaVal,
+            satuan_harga: hargaVal !== null ? (spec?.satuanHarga || "Rp/Satuan") : "",
+            qoq_pct: qoq,
+            anomali_flag: anom,
+            catatan_fenomena: specificFen || "",
+            uploaded_by: state.user.id,
+            updated_at: new Date().toISOString()
+          });
+        });
+      });
+
+      if (payload.length === 0) {
+        showToast("Belum ada angka yang diisi pada tabel.");
+        return;
+      }
+
+      const { error } = await sb.from("raw_data_entries").upsert(payload, { onConflict: "indikator_id,tahun,triwulan,kelompok,komoditas" });
+      if (error) { showToast("Gagal simpan ke Supabase: " + error.message); return; }
+
+      // Mark touched indicators as Diterima + attach multi-fenomena summary
+      for (const indId of touchedIndIds) {
+        await sb.from("monitoring_qc").upsert({
+          indikator_id: indId, tahun: state.tahun, triwulan: state.triwulan,
+          status_aliran: "Diterima",
+          catatan_qc: generalFen || "Data diinput melalui Tabel Entri Massal SINTESA TUBA",
+          updated_by: state.user.id, updated_at: new Date().toISOString()
+        }, { onConflict: "indikator_id,tahun,triwulan" });
+      }
+
+      await fetchAllData();
+      showToast(`${payload.length} sel data & ${validFen.length} fenomena berhasil disimpan ke Supabase!`);
     });
 
     // Excel Parser (SheetJS) for Standar Dummy v2 (T1-T14)
@@ -1388,33 +1763,38 @@
       if (!file) return;
       const buf = await file.arrayBuffer();
       const wb = XLSX.read(buf, { type: "array" });
-      const targetIndId = document.getElementById("excelIndikatorSelect").value;
-      const indObj = state.indicators.find(i => i.id === targetIndId);
+      const spec = TEMPLATE_SPECS_V2[state.selectedTemplate];
+      const indOpdLookup = {};
+      state.indicators.forEach(i => { indOpdLookup[i.id] = i.opd_id; });
       const parsed = [];
 
-      // Scan sheets for rows containing TW 1..4 numeric values
       wb.SheetNames.forEach(sName => {
         if (sName.toLowerCase().includes("panduan")) return;
         const ws = wb.Sheets[sName];
         const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null });
-        // Find header row containing "TW 1"
         const hIdx = rows.findIndex(r => r.some(c => String(c || "").trim().toUpperCase() === "TW 1"));
         if (hIdx === -1) return;
         const hdr = rows[hIdx].map(c => String(c || "").trim().toUpperCase());
+        const idCol = hdr.findIndex(h => h.includes("ID TPPED"));
         const tw1Col = hdr.indexOf("TW 1");
         const satCol = Math.max(0, tw1Col - 1);
         const komCol = Math.max(0, satCol - 1);
         const kelCol = Math.max(0, komCol - 1);
-        // Optional second TW 1 block (Harga Produsen)
-        const tw1HargaCol = hdr.indexOf("TW 1", tw1Col + 4);
+        const tw1HargaCol = hdr.findIndex((h, i) => i > tw1Col + 3 && h.startsWith("TW 1"));
+        const fenCol = hdr.findIndex(h => h.includes("FENOMENA"));
 
         for (let r = hIdx + 1; r < rows.length; r++) {
           const row = rows[r];
           if (!row) continue;
           const kom = String(row[komCol] || "").trim();
           if (!kom || kom.toUpperCase().includes("TOTAL") || kom.startsWith("Catatan")) continue;
+          const tid = idCol !== -1 && String(row[idCol] || "").trim().startsWith("TPPED-")
+            ? String(row[idCol]).trim()
+            : (spec?.rows?.[0]?.id || state.indicators[0]?.id || "TPPED-001");
           const kel = String(row[kelCol] || sName).trim();
-          const sat = String(row[satCol] || "").trim();
+          const sat = String(row[satCol] || "Unit").trim();
+          const fen = fenCol !== -1 ? String(row[fenCol] || "").trim() : "";
+
           for (let tw = 1; tw <= 4; tw++) {
             const rawVal = row[tw1Col + (tw - 1)];
             if (rawVal === null || rawVal === "" || rawVal === "-") continue;
@@ -1426,17 +1806,17 @@
               if (rawH !== null && rawH !== "" && !Number.isNaN(Number(rawH))) hargaVal = Number(rawH);
             }
             parsed.push({
-              indikator_id: targetIndId,
-              opd_id: indObj ? indObj.opd_id : (state.profile?.opd_id || null),
+              indikator_id: tid,
+              opd_id: indOpdLookup[tid] || state.profile?.opd_id || (spec?.opdIds?.[0] || null),
               tahun: state.tahun,
               triwulan: tw,
               kelompok: kel,
               komoditas: kom,
               nilai_utama: numVal,
-              satuan_utama: sat || "Unit",
+              satuan_utama: sat,
               harga_produsen: hargaVal,
-              satuan_harga: hargaVal !== null ? "Rp/Satuan" : "",
-              catatan_fenomena: `Diunggah via Excel (${file.name})`
+              satuan_harga: hargaVal !== null ? (spec?.satuanHarga || "Rp/Satuan") : "",
+              catatan_fenomena: fen || `Diunggah via Excel (${file.name})`
             });
           }
         }
@@ -1446,10 +1826,11 @@
       document.getElementById("excelPreviewBox").classList.remove("hidden");
       document.getElementById("excelPreviewSummary").textContent = parsed.length > 0
         ? `Berhasil membaca ${parsed.length} sel data numerik dari "${file.name}". Periksa pratinjau lalu klik Simpan.`
-        : `Tidak ditemukan angka numerik pada kolom TW 1–TW 4 di "${file.name}". Pastikan menggunakan format Standar Dummy v2.`;
+        : `Tidak ditemukan angka numerik pada kolom TW 1–TW 4 di "${file.name}". Gunakan file dari tombol Unduh Template Excel.`;
       document.getElementById("btnSaveExcelPreview").disabled = parsed.length === 0;
-      document.getElementById("excelPreviewBody").innerHTML = parsed.slice(0, 25).map(r => `
+      document.getElementById("excelPreviewBody").innerHTML = parsed.slice(0, 30).map(r => `
         <tr>
+          <td class="px-2 py-1 font-bold text-[#1B365D]">${r.indikator_id}</td>
           <td class="px-2 py-1">${r.kelompok}</td>
           <td class="px-2 py-1 font-semibold">${r.komoditas}</td>
           <td class="px-2 py-1 text-right">TW ${r.triwulan}</td>
@@ -1465,64 +1846,31 @@
       const rowsToSave = state.parsedExcelRows.map(r => ({ ...r, uploaded_by: state.user.id, updated_at: new Date().toISOString() }));
       const { error } = await sb.from("raw_data_entries").upsert(rowsToSave, { onConflict: "indikator_id,tahun,triwulan,kelompok,komoditas" });
       if (error) { showToast("Gagal unggah ke Supabase: " + error.message); return; }
-      const targetIndId = rowsToSave[0].indikator_id;
-      await sb.from("monitoring_qc").upsert({
-        indikator_id: targetIndId, tahun: state.tahun, triwulan: state.triwulan,
-        status_aliran: "Diterima", updated_by: state.user.id, updated_at: new Date().toISOString()
-      }, { onConflict: "indikator_id,tahun,triwulan" });
+      const uniqueIds = [...new Set(rowsToSave.map(r => r.indikator_id))];
+      for (const tid of uniqueIds) {
+        await sb.from("monitoring_qc").upsert({
+          indikator_id: tid, tahun: state.tahun, triwulan: state.triwulan,
+          status_aliran: "Diterima", updated_by: state.user.id, updated_at: new Date().toISOString()
+        }, { onConflict: "indikator_id,tahun,triwulan" });
+      }
       state.parsedExcelRows = [];
       document.getElementById("excelFileInput").value = "";
       document.getElementById("excelPreviewBox").classList.add("hidden");
       document.getElementById("btnSaveExcelPreview").disabled = true;
       await fetchAllData();
-      showToast(`${rowsToSave.length} baris data berhasil disimpan & dikirim ke BPS`);
+      showToast(`${rowsToSave.length} baris data Excel berhasil disimpan & dikirim ke BPS`);
     });
 
-    // Quick Form Submit
-    document.getElementById("quickRawForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const indId = document.getElementById("rawIndikatorSelect").value;
-      const indObj = state.indicators.find(i => i.id === indId);
-      const tw = Number(document.getElementById("rawTriwulan").value);
-      const val = Number(document.getElementById("rawNilai").value);
-      const hargaRaw = document.getElementById("rawHarga").value;
-      const kom = document.getElementById("rawKomoditas").value.trim();
-      const kel = document.getElementById("rawKelompok").value.trim();
-
-      // Calculate QoQ if previous quarter exists
-      const prevRow = state.rawEntries.find(r => r.indikator_id === indId && r.komoditas.toLowerCase() === kom.toLowerCase() && r.triwulan === tw - 1);
-      let qoq = null;
-      let anom = false;
-      if (prevRow && Number(prevRow.nilai_utama) > 0) {
-        qoq = Number((((val - Number(prevRow.nilai_utama)) / Number(prevRow.nilai_utama)) * 100).toFixed(2));
-        anom = Math.abs(qoq) > 30;
-      }
-
-      const { error } = await sb.from("raw_data_entries").upsert({
-        indikator_id: indId,
-        opd_id: indObj ? indObj.opd_id : (state.profile?.opd_id || null),
-        tahun: state.tahun,
-        triwulan: tw,
-        kelompok: kel,
-        komoditas: kom,
-        nilai_utama: val,
-        satuan_utama: document.getElementById("rawSatuan").value.trim(),
-        harga_produsen: hargaRaw ? Number(hargaRaw) : null,
-        satuan_harga: hargaRaw ? "Rp/Satuan" : "",
-        qoq_pct: qoq,
-        anomali_flag: anom,
-        catatan_fenomena: document.getElementById("rawFenomena").value.trim(),
-        uploaded_by: state.user.id,
-        updated_at: new Date().toISOString()
-      }, { onConflict: "indikator_id,tahun,triwulan,kelompok,komoditas" });
-
-      if (error) { showToast("Gagal simpan data: " + error.message); return; }
-      e.target.reset();
-      await fetchAllData();
-      showToast("Baris data berhasil disimpan ke Supabase");
+    // Explorer filters & Top 5 / All toggle
+    document.getElementById("rawFilterIndikator").addEventListener("change", () => {
+      document.getElementById("rawFilterKelompok").value = "";
+      renderRawData();
     });
-
-    document.getElementById("rawFilterIndikator").addEventListener("change", renderRawData);
+    document.getElementById("rawFilterKelompok").addEventListener("change", renderRawData);
+    document.getElementById("rawChartLimitToggle").addEventListener("click", (e) => {
+      const btn = e.target.closest(".rawlimit-btn");
+      if (btn) { state.rawChartLimit = btn.dataset.limit; renderRawData(); }
+    });
     document.getElementById("growthSeriesToggles").addEventListener("click", (e) => {
       const btn = e.target.closest(".gmode-btn");
       if (btn) { state.growthMode = btn.dataset.gmode; renderGrowthRatesChart(); }
