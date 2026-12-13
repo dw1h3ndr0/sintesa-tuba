@@ -503,20 +503,24 @@
             </button>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end text-xs">
+            <div class="md:col-span-2">
+              <label for="pdrbUploadYearSelect" class="block font-bold text-slate-700 mb-1">1. Tahun PDRB</label>
+              <select id="pdrbUploadYearSelect" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white font-bold text-[#1B365D] focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+            </div>
             <div class="md:col-span-4">
-              <label for="pdrbTemplateSideSelect" class="block font-bold text-slate-700 mb-1">1. Jenis Template PDRB</label>
+              <label for="pdrbTemplateSideSelect" class="block font-bold text-slate-700 mb-1">2. Jenis Template PDRB</label>
               <select id="pdrbTemplateSideSelect" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-slate-50 font-semibold text-[#1B365D] focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 <option value="lapangan_usaha">PDRB Menurut Lapangan Usaha (17 Kategori · T1–T8)</option>
                 <option value="pengeluaran">PDRB Menurut Pengeluaran (5 Komponen · T1–T8)</option>
               </select>
             </div>
-            <div class="md:col-span-5">
-              <label for="pdrbExcelFileInput" class="block font-bold text-slate-700 mb-1">2. Pilih File Excel PDRB (.xlsx)</label>
+            <div class="md:col-span-4">
+              <label for="pdrbExcelFileInput" class="block font-bold text-slate-700 mb-1">3. Pilih File Excel PDRB (.xlsx)</label>
               <input id="pdrbExcelFileInput" type="file" accept=".xlsx,.xls" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
             </div>
-            <div class="md:col-span-3">
+            <div class="md:col-span-2">
               <button id="btnSavePdrbExcel" type="button" disabled class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white font-bold py-2 px-3 rounded-lg shadow-sm transition cursor-pointer">
-                Simpan &amp; Perbarui Grafik
+                Simpan Data
               </button>
             </div>
           </div>
@@ -604,7 +608,9 @@
               <button data-side="pengeluaran" type="button" class="pdrbside-btn px-3 py-1.5 rounded-md font-bold text-slate-700 hover:bg-slate-200 cursor-pointer">Pengeluaran (5 Komponen)</button>
             </div>
             <div class="flex flex-wrap items-center gap-2 text-xs">
-              <label for="pdrbQuarterSelect" class="font-bold text-slate-600">Periode Rincian &amp; Matriks:</label>
+              <label for="pdrbViewYearSelect" class="font-bold text-slate-600">Tahun:</label>
+              <select id="pdrbViewYearSelect" class="border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-[#1B365D] bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+              <label for="pdrbQuarterSelect" class="font-bold text-slate-600 ml-1">Triwulan:</label>
               <select id="pdrbQuarterSelect" class="border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-[#1B365D] bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
             </div>
           </div>
@@ -899,8 +905,10 @@
       rawChartLimit: "top5",
       pdrbMode: "compare",
       pdrbSide: "lapangan_usaha",
+      pdrbYear: new Date().getFullYear(),
       pdrbQuarter: "3",
       comparePair: "pertanian",
+      pdrbByYear: { [new Date().getFullYear()]: JSON.parse(JSON.stringify(PDRB_OFFICIAL_SEED)) },
       pdrbData: JSON.parse(JSON.stringify(PDRB_OFFICIAL_SEED)),
       parsedPdrbUpload: null
     };
@@ -1026,19 +1034,34 @@
       const pdrbAll = pdrbRes.data || [];
       state.pdrbQuarterly = pdrbAll.filter(r => r.tipe === "TRIWULANAN");
       state.pdrbSectors = pdrbAll.filter(r => r.tipe === "SEKTOR_17");
-      // Overlay live Supabase template uploads (tagged with opd_link starting with "TPL:") onto official 2-template baseline
-      const merged = JSON.parse(JSON.stringify(PDRB_OFFICIAL_SEED));
-      pdrbAll.filter(r => String(r.opd_link || "").startsWith("TPL:")).forEach(r => {
-        const meta = String(r.opd_link);
-        const side = meta.startsWith("TPL:PG") ? "pengeluaran" : "lapangan_usaha";
-        const sogCtcMatch = meta.match(/SOG_CTC:(-?[0-9.]+)/);
-        const sogCtcVal = sogCtcMatch ? Number(sogCtcMatch[1]) : null;
-        const target = merged[side];
-        if (!target) return;
-        target.tahun = r.tahun || target.tahun;
+      // Build multi-year PDRB store from official baseline + live Supabase pdrb_series (v2 schema + legacy fallback)
+      const byYear = { 2026: JSON.parse(JSON.stringify(PDRB_OFFICIAL_SEED)) };
+      const ensureYearSide = (yr, side) => {
+        if (!byYear[yr]) {
+          byYear[yr] = {
+            lapangan_usaha: { tahun: yr, side: "lapangan_usaha", items: [] },
+            pengeluaran: { tahun: yr, side: "pengeluaran", items: [] }
+          };
+        }
+        return byYear[yr][side];
+      };
+      pdrbAll.forEach(r => {
+        const isV2 = r.tipe === "LAPANGAN_USAHA" || r.tipe === "PENGELUARAN";
+        const isLegacyTpl = String(r.opd_link || "").startsWith("TPL:");
+        if (!isV2 && !isLegacyTpl) return;
+        const side = isV2
+          ? (r.tipe === "PENGELUARAN" ? "pengeluaran" : "lapangan_usaha")
+          : (String(r.opd_link).startsWith("TPL:PG") ? "pengeluaran" : "lapangan_usaha");
+        const yr = Number(r.tahun) || 2026;
+        const target = ensureYearSide(yr, side);
         let item = target.items.find(x => x.kode === r.kode_kategori);
         if (!item) {
-          item = { kode: r.kode_kategori, nama: r.nama_kategori, isTotal: r.kode_kategori === "TOTAL", tw: { "1": {}, "2": {}, "3": {}, "4": {}, "0": {} } };
+          item = {
+            kode: r.kode_kategori,
+            nama: r.nama_kategori,
+            isTotal: Boolean(r.is_total) || r.kode_kategori === "TOTAL",
+            tw: { "1": {}, "2": {}, "3": {}, "4": {}, "0": {} }
+          };
           target.items.push(item);
         }
         const twKey = String(r.triwulan);
@@ -1049,10 +1072,18 @@
         if (r.qtq !== null && r.qtq !== undefined) item.tw[twKey].qtq = Number(r.qtq);
         if (r.yoy !== null && r.yoy !== undefined) item.tw[twKey].yoy = Number(r.yoy);
         if (r.ctc !== null && r.ctc !== undefined) item.tw[twKey].ctc = Number(r.ctc);
-        if (r.sog !== null && r.sog !== undefined) item.tw[twKey].sog_yoy = Number(r.sog);
-        if (sogCtcVal !== null) item.tw[twKey].sog_ctc = sogCtcVal;
+        const sogYoy = (r.sog_yoy !== null && r.sog_yoy !== undefined) ? Number(r.sog_yoy) : ((r.sog !== null && r.sog !== undefined) ? Number(r.sog) : null);
+        if (sogYoy !== null) item.tw[twKey].sog_yoy = sogYoy;
+        let sogCtc = (r.sog_ctc !== null && r.sog_ctc !== undefined) ? Number(r.sog_ctc) : null;
+        if (sogCtc === null && isLegacyTpl) {
+          const m = String(r.opd_link).match(/SOG_CTC:(-?[0-9.]+)/);
+          if (m) sogCtc = Number(m[1]);
+        }
+        if (sogCtc !== null) item.tw[twKey].sog_ctc = sogCtc;
       });
-      state.pdrbData = merged;
+      state.pdrbByYear = byYear;
+      if (!state.pdrbByYear[state.pdrbYear]) state.pdrbYear = Number(Object.keys(byYear).sort((a, b) => b - a)[0]) || 2026;
+      state.pdrbData = state.pdrbByYear[state.pdrbYear];
 
       // Populate dropdowns
       const opdSelNew = document.getElementById("newOpdId");
@@ -1217,6 +1248,11 @@
         const el = document.getElementById(id);
         if (el) el.innerHTML = opts;
       });
+      const upYrEl = document.getElementById("pdrbUploadYearSelect");
+      if (upYrEl) {
+        const prevUp = Number(upYrEl.value) || state.pdrbYear || curY;
+        upYrEl.innerHTML = years.map(y => `<option value="${y}" ${y === prevUp ? "selected" : ""}>${y}${y === curY ? " (Berjalan)" : ""}</option>`).join("");
+      }
       document.querySelectorAll(".lblTahunAktif").forEach(el => { el.textContent = state.tahun; });
     }
 
@@ -1910,7 +1946,18 @@
     }
 
     function renderPdrbFull() {
+      const availYears = Object.keys(state.pdrbByYear).map(Number).sort((a, b) => b - a);
+      if (!availYears.includes(state.pdrbYear)) state.pdrbYear = availYears[0] || 2026;
+      state.pdrbData = state.pdrbByYear[state.pdrbYear];
+      const vySel = document.getElementById("pdrbViewYearSelect");
+      if (vySel) {
+        vySel.innerHTML = availYears.map(y => `<option value="${y}" ${y === state.pdrbYear ? "selected" : ""}>${y}</option>`).join("");
+      }
       const sideObj = state.pdrbData[state.pdrbSide];
+      if (!sideObj || !sideObj.items || sideObj.items.length === 0) {
+        document.getElementById("pdrbSectorsTableBody").innerHTML = `<tr><td colspan="10" class="px-4 py-8 text-center text-slate-500">Belum ada data PDRB ${state.pdrbSide === "pengeluaran" ? "Pengeluaran" : "Lapangan Usaha"} untuk Tahun <strong>${state.pdrbYear}</strong>. Admin BPS dapat mengunggah template Excel di atas.</td></tr>`;
+        return;
+      }
       const availQ = getAvailableQuarters(sideObj);
       if (!availQ.includes(state.pdrbQuarter)) {
         const nonZero = availQ.filter(k => k !== "0");
@@ -1985,8 +2032,13 @@
 
     function downloadOfficialPdrbTemplate() {
       const side = document.getElementById("pdrbTemplateSideSelect").value;
-      const sideObj = state.pdrbData[side];
-      if (!sideObj) return;
+      const chosenYr = Number(document.getElementById("pdrbUploadYearSelect")?.value) || state.pdrbYear || 2026;
+      const baseSide = state.pdrbByYear[chosenYr]?.[side]?.items?.length
+        ? state.pdrbByYear[chosenYr][side]
+        : PDRB_OFFICIAL_SEED[side];
+      if (!baseSide) return;
+      const isNewEmptyYear = !state.pdrbByYear[chosenYr]?.[side]?.items?.length;
+      const sideObj = { ...baseSide, tahun: chosenYr };
       const wb = XLSX.utils.book_new();
       const isPg = side === "pengeluaran";
       const sheets = [
@@ -2013,11 +2065,11 @@
           const c2 = item.isTotal ? "" : item.nama;
           aoa.push([
             c1, c2,
-            item.tw["1"]?.[sh.key] ?? "",
-            item.tw["2"]?.[sh.key] ?? "",
-            item.tw["3"]?.[sh.key] ?? "",
-            item.tw["4"]?.[sh.key] ?? "",
-            item.tw["0"]?.[sh.key] ?? ""
+            isNewEmptyYear ? "" : (item.tw["1"]?.[sh.key] ?? ""),
+            isNewEmptyYear ? "" : (item.tw["2"]?.[sh.key] ?? ""),
+            isNewEmptyYear ? "" : (item.tw["3"]?.[sh.key] ?? ""),
+            isNewEmptyYear ? "" : (item.tw["4"]?.[sh.key] ?? ""),
+            isNewEmptyYear ? "" : (item.tw["0"]?.[sh.key] ?? "")
           ]);
         });
         const ws = XLSX.utils.aoa_to_sheet(aoa);
@@ -2387,6 +2439,22 @@
         }, { onConflict: "indikator_id,tahun,triwulan" });
       }
 
+      // Also save structured Multi-Fenomena to fenomena_entries (v2 schema)
+      if (validFen.length > 0) {
+        try {
+          const fenRows = validFen.map(f => ({
+            opd_id: state.profile?.opd_id || (spec?.opdIds?.[0] || null),
+            indikator_id: [...touchedIndIds][0] || null,
+            tahun: state.tahun,
+            triwulan: state.triwulan,
+            komoditas: (f.komoditas || "").trim(),
+            kategori: "Lapangan",
+            uraian: f.keterangan.trim(),
+            created_by: state.user.id
+          }));
+          await sb.from("fenomena_entries").insert(fenRows);
+        } catch (_) {}
+      }
       await fetchAllData();
       showToast(`${payload.length} sel data Tahun ${state.tahun} & ${validFen.length} fenomena berhasil disimpan!`);
     });
@@ -2486,6 +2554,17 @@
           status_aliran: "Diterima", updated_by: state.user.id, updated_at: new Date().toISOString()
         }, { onConflict: "indikator_id,tahun,triwulan" });
       }
+      try {
+        await sb.from("upload_batches").insert({
+          modul: "RAW_DATA_OPD",
+          nama_file: document.getElementById("excelFileInput").files?.[0]?.name || "Upload_OPD.xlsx",
+          template_code: state.selectedTemplate,
+          tahun: state.tahun,
+          opd_id: state.profile?.opd_id || null,
+          jumlah_baris: rowsToSave.length,
+          uploaded_by: state.user.id
+        });
+      } catch (_) {}
       state.parsedExcelRows = [];
       document.getElementById("excelFileInput").value = "";
       document.getElementById("excelPreviewBox").classList.add("hidden");
@@ -2561,7 +2640,8 @@
         return Number.isNaN(n) ? null : Number(n.toFixed(4));
       };
 
-      let detectedYear = state.tahun || 2026;
+      const chosenYear = Number(document.getElementById("pdrbUploadYearSelect")?.value) || state.pdrbYear || 2026;
+      let detectedYear = chosenYear;
       const itemMap = {};
       const itemOrder = [];
       const twCols = { 2: "1", 3: "2", 4: "3", 5: "4", 6: "0" };
@@ -2607,8 +2687,8 @@
           const d = it.tw[twKey];
           if (!d || Object.keys(d).length === 0) return;
           dbRows.push({
-            tipe: isPg ? "TRIWULANAN" : "SEKTOR_17",
-            tahun: detectedYear,
+            tipe: isPg ? "PENGELUARAN" : "LAPANGAN_USAHA",
+            tahun: chosenYear,
             triwulan: Number(twKey),
             kode_kategori: it.kode,
             nama_kategori: it.nama,
@@ -2619,16 +2699,20 @@
             yoy: d.yoy ?? null,
             ctc: d.ctc ?? null,
             sog: d.sog_yoy ?? null,
+            sog_yoy: d.sog_yoy ?? null,
+            sog_ctc: d.sog_ctc ?? null,
+            is_total: it.isTotal,
+            status_angka: chosenYear === new Date().getFullYear() ? "Angka Sangat Sangat Sementara" : "Angka Sementara / Tetap",
             opd_link: `TPL:${isPg ? "PG" : "LU"}|SOG_CTC:${d.sog_ctc ?? ""}`,
             updated_at: new Date().toISOString()
           });
         });
       });
 
-      state.parsedPdrbUpload = { side, tahun: detectedYear, items, dbRows };
+      state.parsedPdrbUpload = { side, tahun: chosenYear, fileName: file.name, items, dbRows };
       document.getElementById("pdrbExcelPreviewBox").classList.remove("hidden");
       document.getElementById("pdrbExcelPreviewSummary").textContent = dbRows.length > 0
-        ? `Berhasil membaca ${Object.keys(metricMap).length} sheet (${dbRows.length} baris triwulan, Tahun ${detectedYear}) dari "${file.name}".`
+        ? `Berhasil membaca ${Object.keys(metricMap).length} sheet (${dbRows.length} baris triwulan) dari "${file.name}" — siap disimpan ke Tahun ${chosenYear}.`
         : `Format sheet T1–T8 tidak ditemukan di "${file.name}". Gunakan file dari tombol Unduh Template PDRB.`;
       document.getElementById("btnSavePdrbExcel").disabled = dbRows.length === 0;
       document.getElementById("pdrbExcelPreviewBody").innerHTML = dbRows.slice(0, 25).map(r => `
@@ -2644,12 +2728,54 @@
         </tr>`).join("");
     });
 
+    document.getElementById("pdrbViewYearSelect").addEventListener("change", (e) => {
+      state.pdrbYear = Number(e.target.value);
+      renderPdrbFull();
+    });
+    document.getElementById("pdrbUploadYearSelect").addEventListener("change", (e) => {
+      const y = Number(e.target.value);
+      const lbl = document.getElementById("btnDownloadPdrbTemplateLabel");
+      if (lbl) lbl.textContent = `Unduh Template PDRB ${y} (.xlsx)`;
+    });
+
     document.getElementById("btnSavePdrbExcel").addEventListener("click", async () => {
       const up = state.parsedPdrbUpload;
       if (!up || up.dbRows.length === 0) return;
-      const { error } = await sb.from("pdrb_series").upsert(up.dbRows, { onConflict: "tipe,tahun,triwulan,kode_kategori" });
+      let { error } = await sb.from("pdrb_series").upsert(up.dbRows, { onConflict: "tipe,tahun,triwulan,kode_kategori" });
+      // Graceful fallback if SQL Migration v2 hasn't been executed yet
+      if (error && (error.message.includes("sog_yoy") || error.message.includes("pdrb_series_tipe_check"))) {
+        const legacyRows = up.dbRows.map(r => ({
+          tipe: r.tipe === "PENGELUARAN" ? "TRIWULANAN" : "SEKTOR_17",
+          tahun: r.tahun, triwulan: r.triwulan, kode_kategori: r.kode_kategori, nama_kategori: r.nama_kategori,
+          adhb: r.adhb, adhk: r.adhk, distribusi_adhb: r.distribusi_adhb, qtq: r.qtq, yoy: r.yoy, ctc: r.ctc,
+          sog: r.sog, opd_link: r.opd_link, updated_at: r.updated_at
+        }));
+        const retry = await sb.from("pdrb_series").upsert(legacyRows, { onConflict: "tipe,tahun,triwulan,kode_kategori" });
+        error = retry.error;
+      }
       if (error) { showToast("Gagal menyimpan template PDRB ke Supabase: " + error.message); return; }
+
+      // Log upload batch & audit trail (best-effort; silently ignored if v2 migration not yet run)
+      try {
+        await sb.from("upload_batches").insert({
+          modul: up.side === "pengeluaran" ? "PDRB_PENGELUARAN" : "PDRB_LAPANGAN_USAHA",
+          nama_file: up.fileName || "Template_PDRB.xlsx",
+          template_code: up.side.toUpperCase(),
+          tahun: up.tahun,
+          jumlah_baris: up.dbRows.length,
+          uploaded_by: state.user.id
+        });
+        await sb.from("audit_logs").insert({
+          tabel: "pdrb_series",
+          aksi: "UPLOAD_TEMPLATE",
+          entitas_id: `${up.side}_${up.tahun}`,
+          ringkasan: `Unggah ${up.dbRows.length} baris PDRB ${up.side} Tahun ${up.tahun}`,
+          actor_id: state.user.id
+        });
+      } catch (_) {}
+
       state.pdrbSide = up.side;
+      state.pdrbYear = up.tahun;
       state.parsedPdrbUpload = null;
       document.getElementById("pdrbExcelFileInput").value = "";
       document.getElementById("pdrbExcelPreviewBox").classList.add("hidden");
@@ -2657,7 +2783,7 @@
       await fetchAllData();
       state.pdrbMode = "full";
       renderPdrb();
-      showToast(`${up.dbRows.length} baris PDRB (${up.side === "pengeluaran" ? "Pengeluaran" : "Lapangan Usaha"} ${up.tahun}) berhasil disimpan & grafik diperbarui!`);
+      showToast(`${up.dbRows.length} baris PDRB (${up.side === "pengeluaran" ? "Pengeluaran" : "Lapangan Usaha"} ${up.tahun}) berhasil disimpan!`);
     });
 
     // =========================================================================
