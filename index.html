@@ -598,24 +598,32 @@
         </div>
 
         <!-- =============================================================== -->
-        <!-- SUB-VIEW B: MODE PDRB LENGKAP (100% DARI 2 TEMPLATE TERLAMPIR)  -->
+        <!-- SUB-VIEW B: MODE PDRB LENGKAP (100% DARI DATA RESMI BPS)        -->
         <!-- =============================================================== -->
         <div id="pdrbFullView" class="hidden space-y-5">
-          <!-- FILTER SISI PDRB (LAPANGAN USAHA vs PENGELUARAN) & TRIWULAN ACUAN -->
+          <!-- FILTER SISI PDRB, RENTANG SERI LINTAS TAHUN, & PERIODE RINCIAN -->
           <div class="bg-white rounded-xl p-3.5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
             <div class="inline-flex bg-slate-100 p-1 rounded-lg gap-1 text-xs" id="pdrbSideSwitcher">
               <button data-side="lapangan_usaha" type="button" class="pdrbside-btn px-3 py-1.5 rounded-md font-bold bg-teal-600 text-white cursor-pointer">Lapangan Usaha (17 Kategori)</button>
               <button data-side="pengeluaran" type="button" class="pdrbside-btn px-3 py-1.5 rounded-md font-bold text-slate-700 hover:bg-slate-200 cursor-pointer">Pengeluaran (5 Komponen)</button>
             </div>
             <div class="flex flex-wrap items-center gap-2 text-xs">
-              <label for="pdrbViewYearSelect" class="font-bold text-slate-600">Tahun:</label>
+              <label for="pdrbSeriesRangeSelect" class="font-bold text-slate-600">Rentang Seri:</label>
+              <select id="pdrbSeriesRangeSelect" class="border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold text-teal-800 bg-teal-50/40 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <option value="all" selected>Semua Tahun Tersedia</option>
+                <option value="4">4 Triwulan Terakhir</option>
+                <option value="8">8 Triwulan Terakhir</option>
+                <option value="12">12 Triwulan Terakhir</option>
+                <option value="year">Hanya Tahun Terpilih</option>
+              </select>
+              <label for="pdrbViewYearSelect" class="font-bold text-slate-600 ml-1">Tahun:</label>
               <select id="pdrbViewYearSelect" class="border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-[#1B365D] bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
-              <label for="pdrbQuarterSelect" class="font-bold text-slate-600 ml-1">Triwulan:</label>
+              <label for="pdrbQuarterSelect" class="font-bold text-slate-600">Triwulan:</label>
               <select id="pdrbQuarterSelect" class="border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-[#1B365D] bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
             </div>
           </div>
 
-          <!-- 4 KPI CARDS DINAMIS DARI TEMPLATE -->
+          <!-- 4 KPI CARDS DINAMIS -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
               <div id="kpiPdrbGrowthLbl" class="text-[11px] font-semibold uppercase text-slate-500">Pertumbuhan YoY</div>
@@ -639,13 +647,13 @@
             </div>
           </div>
 
-          <!-- ROW GRAFIK 1 & 2: PERTUMBUHAN TRIWULANAN + NILAI ADHB vs ADHK -->
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- ROW GRAFIK 1 & 2 (ADAPTIF: 2 KOLOM JIKA <= 4 TRIWULAN, OTOMATIS 1 BARIS PENUH JIKA SERI PANJANG) -->
+          <div id="pdrbSeriesGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div>
-                  <h3 id="titleChartGrowth" class="text-sm font-bold text-[#1B365D]">1. Laju Pertumbuhan PDRB Triwulanan (T4, T5, T6)</h3>
-                  <p class="text-xs text-slate-500">Seri q-to-q, y-on-y, dan c-to-c (%) dari template terlampir</p>
+                  <h3 id="titleChartGrowth" class="text-sm font-bold text-[#1B365D]">1. Laju Pertumbuhan Ekonomi Triwulanan (q-to-q, y-on-y, c-to-c)</h3>
+                  <p id="subChartGrowth" class="text-xs text-slate-500">Pergerakan laju pertumbuhan ekonomi antar-triwulan (%)</p>
                 </div>
                 <div class="inline-flex bg-slate-100 p-1 rounded-lg gap-1 text-[11px]" id="growthSeriesToggles">
                   <button data-gmode="all" type="button" class="gmode-btn px-2 py-1 rounded font-semibold bg-[#1B365D] text-white cursor-pointer">Semua</button>
@@ -654,58 +662,57 @@
                   <button data-gmode="ctc" type="button" class="gmode-btn px-2 py-1 rounded font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer">c-to-c</button>
                 </div>
               </div>
-              <div class="relative h-64"><canvas id="chartPdrbGrowthRates"></canvas></div>
+              <div class="relative h-72"><canvas id="chartPdrbGrowthRates"></canvas></div>
             </div>
 
             <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
               <div class="mb-3">
-                <h3 id="titleChartLevels" class="text-sm font-bold text-[#1B365D]">2. Nilai Total PDRB ADHB vs ADHK Triwulanan (T1 &amp; T2)</h3>
-                <p class="text-xs text-slate-500">Perbandingan nominal Atas Dasar Harga Berlaku &amp; Konstan (Miliar Rp)</p>
+                <h3 id="titleChartLevels" class="text-sm font-bold text-[#1B365D]">2. Perkembangan Nilai PDRB ADHB dan ADHK Triwulanan</h3>
+                <p id="subChartLevels" class="text-xs text-slate-500">Perbandingan nominal Atas Dasar Harga Berlaku &amp; Konstan (Miliar Rupiah)</p>
               </div>
-              <div class="relative h-64"><canvas id="chartPdrbLevels"></canvas></div>
+              <div class="relative h-72"><canvas id="chartPdrbLevels"></canvas></div>
             </div>
           </div>
 
-          <!-- GRAFIK 3: STRUKTUR & PERTUMBUHAN (17 KATEGORI / 5 KOMPONEN) -->
+          <!-- GRAFIK 3: STRUKTUR DISTRIBUSI ADHB (%) & PERTUMBUHAN YoY (%) — BERSIH 2 METRIK -->
           <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div>
-                <h3 id="titleChartSectors" class="text-sm font-bold text-[#1B365D]">3. Distribusi ADHB (T3), Pertumbuhan YoY (T5) &amp; SOG (T7/T8)</h3>
-                <p id="subChartSectors" class="text-xs text-slate-500">Menampilkan seluruh rincian kategori dari template terpilih</p>
+                <h3 id="titleChartSectors" class="text-sm font-bold text-[#1B365D]">3. Struktur (Distribusi ADHB %) dan Pertumbuhan (y-on-y %)</h3>
+                <p id="subChartSectors" class="text-xs text-slate-500">Perbandingan porsi perekonomian (ADHB) dan laju pertumbuhan (y-on-y) per kategori</p>
               </div>
               <div class="inline-flex flex-wrap bg-slate-100 p-1 rounded-lg gap-1 text-[11px]" id="sectorSortBtns">
-                <button data-sort="share" type="button" class="sort-btn px-2.5 py-1 rounded font-semibold bg-[#1B365D] text-white cursor-pointer">Distribusi ADHB</button>
-                <button data-sort="growth" type="button" class="sort-btn px-2.5 py-1 rounded font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer">Pertumbuhan YoY</button>
-                <button data-sort="sog_yoy" type="button" class="sort-btn px-2.5 py-1 rounded font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer">SOG y-on-y</button>
-                <button data-sort="sog_ctc" type="button" class="sort-btn px-2.5 py-1 rounded font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer">SOG c-to-c</button>
-                <button data-sort="kode" type="button" class="sort-btn px-2.5 py-1 rounded font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer">Kode</button>
+                <button data-sort="share" type="button" class="sort-btn px-2.5 py-1 rounded font-semibold bg-[#1B365D] text-white cursor-pointer">Urut Distribusi ADHB</button>
+                <button data-sort="growth" type="button" class="sort-btn px-2.5 py-1 rounded font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer">Urut Pertumbuhan YoY</button>
+                <button data-sort="kode" type="button" class="sort-btn px-2.5 py-1 rounded font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer">Urut Kode</button>
               </div>
             </div>
             <div id="chartSectorsWrapper" class="relative h-[520px]"><canvas id="chartPdrbSectors17"></canvas></div>
           </div>
 
-          <!-- GRAFIK 4: MATRIKS HUBUNGAN DISTRIBUSI, YoY, & SOG -->
-          <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm space-y-4">
+          <!-- GRAFIK 4: PETA PENGARUH & SUMBER PERTUMBUHAN EKONOMI (ADHB, YoY, & SOG) -->
+          <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 id="titleChartSog" class="text-sm font-bold text-[#1B365D]">4. Hubungan Distribusi ADHB (%), Pertumbuhan YoY (%), &amp; SOG (% Poin)</h3>
-                <p class="text-xs text-slate-500">Sumbu X = Distribusi ADHB (%), Sumbu Y = Pertumbuhan YoY (%), Besar Gelembung = SOG y-on-y (% poin)</p>
+                <h3 id="titleChartSog" class="text-sm font-bold text-[#1B365D]">4. Peta Pengaruh &amp; Sumber Pertumbuhan Ekonomi (Distribusi ADHB, YoY, dan SOG)</h3>
+                <p id="subChartSog" class="text-xs text-slate-500">Posisi setiap kategori: Sumbu X = Porsi ADHB (%), Sumbu Y = Pertumbuhan YoY (%), Ukuran Gelembung &amp; Label = Sumber Pertumbuhan / SOG (% Poin)</p>
               </div>
               <div class="inline-flex bg-slate-100 p-1 rounded-lg gap-1 text-[11px]" id="sogViewToggle">
-                <button data-sogmode="bubble" type="button" class="sogmode-btn px-2.5 py-1 rounded font-semibold bg-teal-600 text-white cursor-pointer">Matriks Bubble</button>
-                <button data-sogmode="combo" type="button" class="sogmode-btn px-2.5 py-1 rounded font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer">Komparasi SOG y-on-y vs c-to-c</button>
+                <button data-sogmode="bubble" type="button" class="sogmode-btn px-2.5 py-1 rounded font-semibold bg-teal-600 text-white cursor-pointer">Peta Kuadran Pengaruh</button>
+                <button data-sogmode="combo" type="button" class="sogmode-btn px-2.5 py-1 rounded font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer">Peringkat Sumber Pertumbuhan (SOG)</button>
               </div>
             </div>
-            <div class="relative h-[360px] bg-slate-50/70 rounded-xl p-3 border border-slate-200">
+            <div class="relative h-[400px] bg-slate-50/70 rounded-xl p-3 border border-slate-200">
               <canvas id="chartSogRelation"></canvas>
             </div>
+            <div id="sogInsightBox" class="bg-teal-50/70 border border-teal-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-700"></div>
           </div>
 
-          <!-- TABEL LENGKAP T1-T8 -->
+          <!-- TABEL RINCIAN LENGKAP PDRB -->
           <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between flex-wrap gap-2">
-              <h3 id="titlePdrbTable" class="text-sm font-bold text-[#1B365D]">Tabel Lengkap T1–T8 PDRB Kabupaten Tulang Bawang</h3>
-              <span id="subPdrbTable" class="text-[11px] text-slate-500">Sumber: Template Resmi PDRB Triwulanan BPS Kab. Tulang Bawang</span>
+              <h3 id="titlePdrbTable" class="text-sm font-bold text-[#1B365D]">Tabel Rincian Lengkap PDRB Kabupaten Tulang Bawang</h3>
+              <span id="subPdrbTable" class="text-[11px] text-slate-500">Sumber: BPS Kabupaten Tulang Bawang</span>
             </div>
             <div class="overflow-x-auto custom-scroll">
               <table class="min-w-full text-xs text-left">
@@ -907,6 +914,7 @@
       pdrbSide: "lapangan_usaha",
       pdrbYear: new Date().getFullYear(),
       pdrbQuarter: "3",
+      pdrbSeriesRange: "all",
       comparePair: "pertanian",
       pdrbByYear: { [new Date().getFullYear()]: JSON.parse(JSON.stringify(PDRB_OFFICIAL_SEED)) },
       pdrbData: JSON.parse(JSON.stringify(PDRB_OFFICIAL_SEED)),
@@ -1588,7 +1596,7 @@
         luKode: "A",
         pgKode: null,
         rightTitle: "PDRB Sektor A — Pertanian, Kehutanan & Perikanan",
-        rightSub: "Sumber: Template PDRB Lapangan Usaha (T2 ADHK, T4 q-to-q, T5 y-on-y)"
+        rightSub: "Sumber: Template PDRB Lapangan Usaha (ADHK, q-to-q, & y-on-y)"
       },
       konstruksi: {
         leftTitle: "Raw Data OPD: Konstruksi, Jalan & Belanja Modal",
@@ -1615,7 +1623,7 @@
         luKode: "I",
         pgKode: null,
         rightTitle: "PDRB Sektor I — Penyediaan Akomodasi & Makan Minum",
-        rightSub: "Sumber: Template PDRB Lapangan Usaha (T2 ADHK, T4 q-to-q, T5 y-on-y)"
+        rightSub: "Sumber: Template PDRB Lapangan Usaha (ADHK, q-to-q, & y-on-y)"
       },
       pemerintahan: {
         leftTitle: "Raw Data OPD: Realisasi APBD & Belanja Pegawai (LRA)",
@@ -1766,12 +1774,179 @@
       document.getElementById("cmpRightInsight").innerHTML = rightNote;
     }
 
+    // Custom Chart.js plugin: Direct Data Labels (no hover needed, auto-hides when too small/crowded)
+    const directLabelsPlugin = {
+      id: "directLabelsPlugin",
+      afterDatasetsDraw(chart, _args, opts) {
+        if (!opts || opts.enabled === false) return;
+        const { ctx, chartArea } = chart;
+        const isHoriz = chart.config.options?.indexAxis === "y";
+        const chartType = chart.config.type;
+        ctx.save();
+        ctx.font = opts.font || "600 10px Inter, system-ui, sans-serif";
+
+        chart.data.datasets.forEach((ds, dsIdx) => {
+          const meta = chart.getDatasetMeta(dsIdx);
+          if (meta.hidden) return;
+          const totalPts = meta.data.length;
+          // Auto-thin labels on very long line series (> 12 points)
+          const step = (chartType === "line" && totalPts > 12) ? Math.ceil(totalPts / 8) : 1;
+
+          meta.data.forEach((el, idx) => {
+            if (idx % step !== 0 && idx !== totalPts - 1) return;
+            const raw = ds.data[idx];
+            if (raw === null || raw === undefined) return;
+
+            if (chartType === "bubble") {
+              const p = raw;
+              if (!p || !p.shortLabel) return;
+              // Only draw bubble label if bubble has visible radius or top importance
+              if (!p.forceLabel && Math.abs(p.sog || 0) < 0.08 && Math.abs(p.x || 0) < 3) return;
+              ctx.fillStyle = "#1e293b";
+              ctx.textAlign = "center";
+              ctx.textBaseline = "bottom";
+              const yPos = Math.max(chartArea.top + 12, el.y - (p.r || 8) - 3);
+              ctx.fillText(p.shortLabel, el.x, yPos);
+              return;
+            }
+
+            const num = Number(raw);
+            if (Number.isNaN(num)) return;
+            if (opts.minAbs !== undefined && Math.abs(num) < opts.minAbs) return;
+
+            const text = typeof opts.formatter === "function"
+              ? opts.formatter(num, dsIdx, idx)
+              : num.toLocaleString("id-ID", { maximumFractionDigits: 2 });
+
+            ctx.fillStyle = opts.color || (chartType === "line" ? (ds.borderColor || "#1B365D") : "#334155");
+
+            if (isHoriz) {
+              // Skip if bar is extremely narrow/crowded
+              const barW = Math.abs(el.x - el.base);
+              if (opts.minBarPx && barW < opts.minBarPx && Math.abs(num) < 0.3) return;
+              ctx.textBaseline = "middle";
+              if (num >= 0) {
+                ctx.textAlign = "left";
+                ctx.fillText(text, Math.min(el.x + 4, chartArea.right - 34), el.y);
+              } else {
+                ctx.textAlign = "right";
+                ctx.fillText(text, Math.max(el.x - 4, chartArea.left + 34), el.y);
+              }
+            } else {
+              // Vertical bar or line
+              if (chartType === "bar") {
+                const barH = Math.abs(el.base - el.y);
+                if (barH < 10 && Math.abs(num) < 0.5) return;
+              }
+              ctx.textAlign = "center";
+              ctx.textBaseline = "bottom";
+              // Slight vertical stagger on multi-line series to reduce collision
+              const yOffset = chartType === "line" ? (dsIdx % 2 === 0 ? -7 : 13) : -4;
+              if (yOffset > 0) ctx.textBaseline = "top";
+              const yDraw = Math.max(chartArea.top + 10, Math.min(chartArea.bottom - 10, el.y + yOffset));
+              ctx.fillText(text, el.x, yDraw);
+            }
+          });
+        });
+        ctx.restore();
+      }
+    };
+
+    // Custom Chart.js plugin: Quadrant guide lines & corner labels for Grafik 4 Bubble Map
+    const quadrantGuidePlugin = {
+      id: "quadrantGuidePlugin",
+      beforeDatasetsDraw(chart, _args, opts) {
+        if (!opts || !opts.enabled) return;
+        const { ctx, chartArea, scales: { x, y } } = chart;
+        const xMid = x.getPixelForValue(opts.xAvg ?? 5.88);
+        const yMid = y.getPixelForValue(opts.yAvg ?? 0);
+        ctx.save();
+        // Dashed reference lines
+        ctx.strokeStyle = "rgba(100,116,139,0.45)";
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([5, 4]);
+        if (xMid >= chartArea.left && xMid <= chartArea.right) {
+          ctx.beginPath(); ctx.moveTo(xMid, chartArea.top); ctx.lineTo(xMid, chartArea.bottom); ctx.stroke();
+        }
+        if (yMid >= chartArea.top && yMid <= chartArea.bottom) {
+          ctx.beginPath(); ctx.moveTo(chartArea.left, yMid); ctx.lineTo(chartArea.right, yMid); ctx.stroke();
+        }
+        ctx.setLineDash([]);
+        // Quadrant labels
+        ctx.font = "700 10px Inter, system-ui, sans-serif";
+        ctx.fillStyle = "rgba(15,118,110,0.75)";
+        ctx.textAlign = "right"; ctx.textBaseline = "top";
+        ctx.fillText("MOTOR UTAMA (Share Besar · Tumbuh Cepat)", chartArea.right - 6, chartArea.top + 6);
+        ctx.fillStyle = "rgba(37,99,235,0.72)";
+        ctx.textAlign = "left"; ctx.textBaseline = "top";
+        ctx.fillText("POTENSIAL (Share Kecil · Tumbuh Cepat)", chartArea.left + 6, chartArea.top + 6);
+        ctx.fillStyle = "rgba(180,83,9,0.75)";
+        ctx.textAlign = "right"; ctx.textBaseline = "bottom";
+        ctx.fillText("PENOPANG (Share Besar · Tumbuh Moderat)", chartArea.right - 6, chartArea.bottom - 6);
+        ctx.fillStyle = "rgba(100,116,139,0.75)";
+        ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+        ctx.fillText("PERLU PERHATIAN (Share Kecil · Lambat)", chartArea.left + 6, chartArea.bottom - 6);
+        // Line annotations
+        ctx.font = "600 9.5px Inter, system-ui, sans-serif";
+        ctx.fillStyle = "#475569";
+        if (yMid >= chartArea.top + 14 && yMid <= chartArea.bottom - 14) {
+          ctx.textAlign = "right"; ctx.textBaseline = "bottom";
+          ctx.fillText(`Total YoY: ${(opts.yAvg ?? 0).toFixed(2)}%`, chartArea.right - 6, yMid - 3);
+        }
+        ctx.restore();
+      }
+    };
+
+    // Collect chronological multi-year quarterly series for Grafik 1 & Grafik 2
+    function getMultiYearSeries(side) {
+      const years = Object.keys(state.pdrbByYear).map(Number).sort((a, b) => a - b);
+      const pts = [];
+      years.forEach(yr => {
+        if (state.pdrbSeriesRange === "year" && yr !== state.pdrbYear) return;
+        const sideObj = state.pdrbByYear[yr]?.[side];
+        const total = sideObj?.items?.find(x => x.isTotal);
+        if (!total) return;
+        ["1", "2", "3", "4"].forEach(qk => {
+          const d = total.tw[qk];
+          if (!d) return;
+          if (d.adhb === undefined && d.adhk === undefined && d.yoy === undefined && d.qtq === undefined) return;
+          pts.push({
+            label: `${TW_LABEL[qk]} ${yr}`,
+            tahun: yr,
+            tw: qk,
+            adhb: d.adhb ?? null,
+            adhk: d.adhk ?? null,
+            qtq: d.qtq ?? null,
+            yoy: d.yoy ?? null,
+            ctc: d.ctc ?? null
+          });
+        });
+      });
+      if (["4", "8", "12"].includes(state.pdrbSeriesRange)) {
+        const lim = Number(state.pdrbSeriesRange);
+        return pts.slice(-lim);
+      }
+      return pts;
+    }
+
+    function updateSeriesGridLayout(pointCount) {
+      const grid = document.getElementById("pdrbSeriesGrid");
+      if (!grid) return;
+      // <= 4 quarters: 2 columns side-by-side; > 4 quarters: 1 full-width panel per row
+      grid.className = pointCount > 4
+        ? "grid grid-cols-1 gap-4"
+        : "grid grid-cols-1 lg:grid-cols-2 gap-4";
+    }
+
     function renderGrowthRatesChart() {
-      const sideObj = state.pdrbData[state.pdrbSide];
-      const total = sideObj.items.find(x => x.isTotal);
-      if (!total) return;
-      const availQ = getAvailableQuarters(sideObj).filter(k => k !== "0");
-      const labels = availQ.map(k => `${TW_LABEL[k]} ${sideObj.tahun}`);
+      const pts = getMultiYearSeries(state.pdrbSide);
+      updateSeriesGridLayout(pts.length);
+      const labels = pts.map(p => p.label);
+
+      const subEl = document.getElementById("subChartGrowth");
+      if (subEl && pts.length > 0) {
+        subEl.textContent = `Rentang: ${pts[0].label} s.d. ${pts[pts.length - 1].label} (${pts.length} triwulan)`;
+      }
 
       document.querySelectorAll("#growthSeriesToggles .gmode-btn").forEach(btn => {
         const active = btn.dataset.gmode === state.growthMode;
@@ -1781,43 +1956,61 @@
       });
 
       const allDs = [
-        { key: "qtq", label: "q-to-q (%)", data: availQ.map(k => total.tw[k]?.qtq ?? null), borderColor: "#d97706", backgroundColor: "#d97706", borderDash: [5, 4], tension: 0.25, borderWidth: 2.2 },
-        { key: "yoy", label: "y-on-y (%)", data: availQ.map(k => total.tw[k]?.yoy ?? null), borderColor: "#059669", backgroundColor: "#059669", tension: 0.25, borderWidth: 3 },
-        { key: "ctc", label: "c-to-c (%)", data: availQ.map(k => total.tw[k]?.ctc ?? null), borderColor: "#1B365D", backgroundColor: "#1B365D", tension: 0.25, borderWidth: 2.5 }
+        { key: "qtq", label: "q-to-q (%)", data: pts.map(p => p.qtq), borderColor: "#d97706", backgroundColor: "#d97706", borderDash: [5, 4], tension: 0.25, borderWidth: 2.2, pointRadius: 4 },
+        { key: "yoy", label: "y-on-y (%)", data: pts.map(p => p.yoy), borderColor: "#059669", backgroundColor: "#059669", tension: 0.25, borderWidth: 3, pointRadius: 4.5 },
+        { key: "ctc", label: "c-to-c (%)", data: pts.map(p => p.ctc), borderColor: "#1B365D", backgroundColor: "#1B365D", tension: 0.25, borderWidth: 2.5, pointRadius: 4 }
       ];
       const ds = state.growthMode === "all" ? allDs : allDs.filter(d => d.key === state.growthMode);
       renderChart("chartPdrbGrowthRates", {
         type: "line",
         data: { labels, datasets: ds },
+        plugins: [directLabelsPlugin],
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          scales: { y: { title: { display: true, text: "Persen (%)" } } },
-          plugins: { legend: { position: "bottom" } }
+          layout: { padding: { top: 22, right: 14, left: 6 } },
+          scales: { y: { grace: "15%", title: { display: true, text: "Persen (%)" } } },
+          plugins: {
+            legend: { position: "bottom" },
+            directLabelsPlugin: {
+              enabled: true,
+              formatter: (v) => `${v > 0 ? "+" : ""}${v.toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`
+            }
+          }
         }
       });
     }
 
     function renderLevelsChart() {
-      const sideObj = state.pdrbData[state.pdrbSide];
-      const total = sideObj.items.find(x => x.isTotal);
-      if (!total) return;
-      const availQ = getAvailableQuarters(sideObj).filter(k => k !== "0");
-      const labels = availQ.map(k => `${TW_LABEL[k]} ${sideObj.tahun}`);
+      const pts = getMultiYearSeries(state.pdrbSide);
+      const labels = pts.map(p => p.label);
+      const subEl = document.getElementById("subChartLevels");
+      if (subEl && pts.length > 0) {
+        subEl.textContent = `Nominal Atas Dasar Harga Berlaku & Konstan — ${pts[0].label} s.d. ${pts[pts.length - 1].label} (Miliar Rp)`;
+      }
       renderChart("chartPdrbLevels", {
         type: "bar",
         data: {
           labels,
           datasets: [
-            { label: "ADHB (Miliar Rp)", data: availQ.map(k => total.tw[k]?.adhb ?? null), backgroundColor: "rgba(15,118,110,0.82)", borderRadius: 5 },
-            { label: "ADHK 2010=100 (Miliar Rp)", data: availQ.map(k => total.tw[k]?.adhk ?? null), backgroundColor: "rgba(27,54,93,0.85)", borderRadius: 5 }
+            { label: "ADHB (Miliar Rp)", data: pts.map(p => p.adhb), backgroundColor: "rgba(15,118,110,0.84)", borderRadius: 5 },
+            { label: "ADHK 2010=100 (Miliar Rp)", data: pts.map(p => p.adhk), backgroundColor: "rgba(27,54,93,0.86)", borderRadius: 5 }
           ]
         },
+        plugins: [directLabelsPlugin],
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          scales: { y: { beginAtZero: true, title: { display: true, text: "Miliar Rupiah" } } },
-          plugins: { legend: { position: "bottom" } }
+          layout: { padding: { top: 22, right: 8 } },
+          scales: { y: { beginAtZero: true, grace: "14%", title: { display: true, text: "Miliar Rupiah" } } },
+          plugins: {
+            legend: { position: "bottom" },
+            directLabelsPlugin: {
+              enabled: pts.length <= 10,
+              font: "600 9.5px Inter, system-ui, sans-serif",
+              formatter: (v) => Math.round(v).toLocaleString("id-ID")
+            }
+          }
         }
       });
     }
@@ -1840,29 +2033,52 @@
 
       if (state.sectorSort === "share") rows.sort((a, b) => (b.distribusi ?? -999) - (a.distribusi ?? -999));
       else if (state.sectorSort === "growth") rows.sort((a, b) => (b.yoy ?? -999) - (a.yoy ?? -999));
-      else if (state.sectorSort === "sog_yoy") rows.sort((a, b) => (b.sog_yoy ?? -999) - (a.sog_yoy ?? -999));
-      else if (state.sectorSort === "sog_ctc") rows.sort((a, b) => (b.sog_ctc ?? -999) - (a.sog_ctc ?? -999));
       else rows.sort((a, b) => a.kode.localeCompare(b.kode));
 
       const wrap = document.getElementById("chartSectorsWrapper");
-      if (wrap) wrap.style.height = state.pdrbSide === "pengeluaran" ? "300px" : "520px";
+      if (wrap) wrap.style.height = state.pdrbSide === "pengeluaran" ? "290px" : "560px";
 
+      // Clean 2-metric horizontal bar chart: Distribusi ADHB (%) & Pertumbuhan YoY (%) only
       renderChart("chartPdrbSectors17", {
         type: "bar",
         data: {
-          labels: rows.map(s => `${s.kode}. ${s.nama.slice(0, 32)}`),
+          labels: rows.map(s => `${s.kode}. ${s.nama.slice(0, 34)}`),
           datasets: [
-            { label: "Distribusi ADHB (%)", data: rows.map(s => s.distribusi ?? 0), backgroundColor: "rgba(27,54,93,0.85)", borderRadius: 4 },
-            { label: "Pertumbuhan y-on-y (%)", data: rows.map(s => s.yoy ?? 0), backgroundColor: "rgba(13,148,136,0.85)", borderRadius: 4 },
-            { label: "SOG y-on-y (% Poin)", data: rows.map(s => s.sog_yoy ?? 0), backgroundColor: "rgba(217,119,6,0.85)", borderRadius: 4 }
+            {
+              label: "Distribusi ADHB (%)",
+              data: rows.map(s => s.distribusi ?? null),
+              backgroundColor: "rgba(27,54,93,0.86)",
+              borderRadius: 4
+            },
+            {
+              label: "Pertumbuhan y-on-y (%)",
+              data: rows.map(s => s.yoy ?? null),
+              backgroundColor: rows.map(s => (s.yoy ?? 0) < 0 ? "rgba(220,38,38,0.82)" : "rgba(13,148,136,0.86)"),
+              borderRadius: 4
+            }
           ]
         },
+        plugins: [directLabelsPlugin],
         options: {
           indexAxis: "y",
           responsive: true,
           maintainAspectRatio: false,
-          scales: { x: { title: { display: true, text: "Persen (%) / % Poin" } }, y: { ticks: { font: { size: 11 } } } },
-          plugins: { legend: { position: "bottom" } }
+          layout: { padding: { right: 44 } },
+          scales: {
+            x: { grace: "10%", title: { display: true, text: "Persen (%)" } },
+            y: { ticks: { font: { size: 11 } } }
+          },
+          plugins: {
+            legend: { position: "bottom" },
+            directLabelsPlugin: {
+              enabled: true,
+              minBarPx: 8,
+              font: "600 9.5px Inter, system-ui, sans-serif",
+              formatter: (v, dsIdx) => dsIdx === 1
+                ? `${v > 0 ? "+" : ""}${v.toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`
+                : `${v.toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`
+            }
+          }
         }
       });
     }
@@ -1870,6 +2086,8 @@
     function renderSogRelationChart() {
       const sideObj = state.pdrbData[state.pdrbSide];
       const qk = state.pdrbQuarter;
+      const total = sideObj.items.find(x => x.isTotal);
+      const totalYoy = Number(total?.tw[qk]?.yoy ?? 0);
       const rows = sideObj.items.filter(x => !x.isTotal).map(x => ({
         kode: x.kode,
         nama: x.nama,
@@ -1883,41 +2101,83 @@
           : "sogmode-btn px-2.5 py-1 rounded font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer";
       });
 
+      // Compute Top 3 Sources of Growth for executive insight box
+      const topSog = [...rows].filter(r => r.sog_yoy !== undefined && r.sog_yoy !== null).sort((a, b) => b.sog_yoy - a.sog_yoy);
+      const top3 = topSog.slice(0, 3);
+      const sumTop3 = top3.reduce((acc, r) => acc + Number(r.sog_yoy || 0), 0);
+      const pctOfTotal = totalYoy > 0 ? ((sumTop3 / totalYoy) * 100).toFixed(1) : null;
+      const insightEl = document.getElementById("sogInsightBox");
+      if (insightEl && top3.length > 0) {
+        const top3Text = top3.map((r, i) =>
+          `<strong>#${i + 1} ${r.kode}. ${r.nama}</strong> (SOG <strong>${r.sog_yoy > 0 ? "+" : ""}${fmtNum(r.sog_yoy)}% poin</strong>; share ${fmtNum(r.distribusi)}%, YoY ${fmtPct(r.yoy)})`
+        ).join(" &bull; ");
+        insightEl.innerHTML = `<strong>Motor Pertumbuhan Utama (${TW_LABEL[qk]} ${sideObj.tahun}):</strong> ${top3Text}.${pctOfTotal ? ` Ketiganya menyumbang <strong>${pctOfTotal}%</strong> dari total pertumbuhan ekonomi (${fmtPct(totalYoy)}).` : ""}`;
+      }
+
       if (state.sogMode === "bubble") {
+        const avgDist = rows.length > 0 ? 100 / rows.length : 5.88;
+        const topCodes = new Set(topSog.slice(0, 6).map(r => r.kode));
         const pts = rows
           .filter(s => s.distribusi !== undefined && s.yoy !== undefined)
-          .map(s => ({
-            x: Number(s.distribusi || 0),
-            y: Number(s.yoy || 0),
-            r: Math.max(6, Math.min(28, Math.sqrt(Math.abs(Number(s.sog_yoy || 0))) * 14 + 4)),
-            label: `${s.kode}. ${s.nama}`,
-            sog: Number(s.sog_yoy || 0)
-          }));
+          .map(s => {
+            const sogVal = Number(s.sog_yoy || 0);
+            const rPx = Math.max(7, Math.min(30, Math.sqrt(Math.abs(sogVal)) * 16 + 5));
+            return {
+              x: Number(s.distribusi || 0),
+              y: Number(s.yoy || 0),
+              r: rPx,
+              label: `${s.kode}. ${s.nama}`,
+              shortLabel: `${s.kode} (${sogVal >= 0 ? "+" : ""}${sogVal.toFixed(2)})`,
+              forceLabel: topCodes.has(s.kode) || state.pdrbSide === "pengeluaran",
+              sog: sogVal,
+              sogCtc: Number(s.sog_ctc || 0)
+            };
+          });
+
         renderChart("chartSogRelation", {
           type: "bubble",
           data: {
             datasets: [{
-              label: `${state.pdrbSide === "lapangan_usaha" ? "17 Kategori Lapangan Usaha" : "Komponen Pengeluaran"} (${TW_LABEL[qk]} ${sideObj.tahun})`,
+              label: `${state.pdrbSide === "lapangan_usaha" ? "17 Kategori Lapangan Usaha" : "5 Komponen Pengeluaran"}`,
               data: pts,
-              backgroundColor: pts.map(p => p.sog >= 0.5 ? "rgba(15,118,110,0.72)" : p.sog >= 0 ? "rgba(37,99,235,0.65)" : "rgba(220,38,38,0.65)"),
-              borderColor: pts.map(p => p.sog >= 0.5 ? "#0f766e" : p.sog >= 0 ? "#1d4ed8" : "#b91c1c"),
+              backgroundColor: pts.map(p => {
+                if (p.x >= avgDist && p.y >= totalYoy) return "rgba(15,118,110,0.78)";   // Motor Utama
+                if (p.x >= avgDist && p.y < totalYoy) return "rgba(217,119,6,0.75)";    // Penopang
+                if (p.x < avgDist && p.y >= totalYoy) return "rgba(37,99,235,0.70)";    // Potensial
+                return "rgba(100,116,139,0.55)";                                        // Lambat
+              }),
+              borderColor: pts.map(p => {
+                if (p.x >= avgDist && p.y >= totalYoy) return "#0f766e";
+                if (p.x >= avgDist && p.y < totalYoy) return "#b45309";
+                if (p.x < avgDist && p.y >= totalYoy) return "#1d4ed8";
+                return "#475569";
+              }),
               borderWidth: 1.5
             }]
           },
+          plugins: [quadrantGuidePlugin, directLabelsPlugin],
           options: {
             responsive: true,
             maintainAspectRatio: false,
+            layout: { padding: { top: 24, right: 20, left: 8, bottom: 6 } },
             scales: {
-              x: { title: { display: true, text: "Distribusi ADHB (%)" } },
-              y: { title: { display: true, text: "Pertumbuhan y-on-y (%)" } }
+              x: { grace: "10%", title: { display: true, text: "Distribusi ADHB (%) — Bobot Perekonomian" } },
+              y: { grace: "18%", title: { display: true, text: "Pertumbuhan y-on-y (%) — Kecepatan Tumbuh" } }
             },
             plugins: {
               legend: { display: false },
+              quadrantGuidePlugin: { enabled: true, xAvg: avgDist, yAvg: totalYoy },
+              directLabelsPlugin: { enabled: true, font: "700 10px Inter, system-ui, sans-serif" },
               tooltip: {
                 callbacks: {
                   label: (ctx) => {
                     const p = ctx.raw;
-                    return `${p.label} | Dist: ${p.x.toFixed(2)}% | YoY: ${p.y.toFixed(2)}% | SOG YoY: ${p.sog.toFixed(2)}% poin`;
+                    return [
+                      p.label,
+                      `Distribusi ADHB: ${p.x.toFixed(2)}%`,
+                      `Pertumbuhan YoY: ${p.y >= 0 ? "+" : ""}${p.y.toFixed(2)}%`,
+                      `SOG y-on-y: ${p.sog >= 0 ? "+" : ""}${p.sog.toFixed(2)}% poin | SOG c-to-c: ${p.sogCtc >= 0 ? "+" : ""}${p.sogCtc.toFixed(2)}% poin`
+                    ];
                   }
                 }
               }
@@ -1929,17 +2189,28 @@
         renderChart("chartSogRelation", {
           type: "bar",
           data: {
-            labels: sorted.map(s => state.pdrbSide === "pengeluaran" ? s.nama.slice(0, 22) : s.kode),
+            labels: sorted.map(s => state.pdrbSide === "pengeluaran" ? s.nama.slice(0, 26) : `${s.kode}. ${s.nama.slice(0, 26)}`),
             datasets: [
               { label: "SOG y-on-y (% Poin)", data: sorted.map(s => s.sog_yoy ?? 0), backgroundColor: "#0f766e", borderRadius: 4 },
               { label: "SOG c-to-c (% Poin)", data: sorted.map(s => s.sog_ctc ?? 0), backgroundColor: "#d97706", borderRadius: 4 }
             ]
           },
+          plugins: [directLabelsPlugin],
           options: {
+            indexAxis: "y",
             responsive: true,
             maintainAspectRatio: false,
-            scales: { y: { title: { display: true, text: "Sumber Pertumbuhan (% Poin)" } } },
-            plugins: { legend: { position: "bottom" } }
+            layout: { padding: { right: 44 } },
+            scales: { x: { grace: "12%", title: { display: true, text: "Sumber Pertumbuhan (% Poin)" } }, y: { ticks: { font: { size: 10.5 } } } },
+            plugins: {
+              legend: { position: "bottom" },
+              directLabelsPlugin: {
+                enabled: true,
+                minAbs: 0.05,
+                font: "600 9.5px Inter, system-ui, sans-serif",
+                formatter: (v) => `${v > 0 ? "+" : ""}${v.toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+              }
+            }
           }
         });
       }
@@ -1964,7 +2235,6 @@
         state.pdrbQuarter = nonZero[nonZero.length - 1] || availQ[0] || "3";
       }
 
-      // Sync side buttons & quarter dropdown
       document.querySelectorAll("#pdrbSideSwitcher .pdrbside-btn").forEach(btn => {
         const active = btn.dataset.side === state.pdrbSide;
         btn.className = active
@@ -1981,7 +2251,6 @@
       const topDist = [...nonTotal].sort((a, b) => (b.tw[qk]?.distribusi ?? -999) - (a.tw[qk]?.distribusi ?? -999))[0];
       const topSog = [...nonTotal].sort((a, b) => (b.tw[qk]?.sog_yoy ?? -999) - (a.tw[qk]?.sog_yoy ?? -999))[0];
 
-      // Update 4 KPI cards dynamically
       const pLbl = `${TW_LABEL[qk]} ${sideObj.tahun}`;
       document.getElementById("kpiPdrbGrowthLbl").textContent = `Pertumbuhan YoY (${pLbl})`;
       document.getElementById("kpiPdrbGrowthVal").textContent = fmtPct(tVal.yoy);
@@ -2002,15 +2271,15 @@
         : "-";
 
       const sideLabel = state.pdrbSide === "lapangan_usaha" ? "17 Kategori Lapangan Usaha" : "5 Komponen Pengeluaran";
-      document.getElementById("titleChartSectors").textContent = `3. Distribusi ADHB (T3), Pertumbuhan YoY (T5) & SOG (T7) — ${sideLabel} (${pLbl})`;
-      document.getElementById("titlePdrbTable").textContent = `Tabel Lengkap T1–T8 ${sideLabel} — ${pLbl}`;
+      document.getElementById("titleChartSectors").textContent = `3. Struktur (Distribusi ADHB %) dan Pertumbuhan (y-on-y %) — ${sideLabel} (${pLbl})`;
+      document.getElementById("titleChartSog").textContent = `4. Peta Pengaruh & Sumber Pertumbuhan Ekonomi — ${sideLabel} (${pLbl})`;
+      document.getElementById("titlePdrbTable").textContent = `Tabel Rincian Lengkap PDRB ${sideLabel} — ${pLbl}`;
 
       renderGrowthRatesChart();
       renderLevelsChart();
       renderSectors17Chart();
       renderSogRelationChart();
 
-      // Render comprehensive T1-T8 table
       document.getElementById("pdrbSectorsTableBody").innerHTML = sideObj.items.map(s => {
         const d = s.tw[qk] || {};
         const rowCls = s.isTotal ? "bg-[#1B365D]/5 font-bold border-t-2 border-slate-300" : "hover:bg-slate-50";
@@ -2728,6 +2997,11 @@
         </tr>`).join("");
     });
 
+    document.getElementById("pdrbSeriesRangeSelect").addEventListener("change", (e) => {
+      state.pdrbSeriesRange = e.target.value;
+      renderGrowthRatesChart();
+      renderLevelsChart();
+    });
     document.getElementById("pdrbViewYearSelect").addEventListener("change", (e) => {
       state.pdrbYear = Number(e.target.value);
       renderPdrbFull();
