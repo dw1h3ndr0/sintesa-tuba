@@ -159,6 +159,10 @@
               <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
               <span>3. Output PDRB &amp; Komparasi</span>
             </button>
+            <button id="tabBtnUsers" type="button" role="tab" class="tab-btn hidden text-slate-200 hover:text-white px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="users" class="w-4 h-4"></i>
+              <span>4. Kelola User</span>
+            </button>
           </nav>
 
           <div class="flex items-center gap-2 text-[11px] text-slate-300">
@@ -198,6 +202,30 @@
       <!-- TAB 1: MONITORING PEMASUKAN DOKUMEN & QUALITY CONTROL (QC)            -->
       <!-- ===================================================================== -->
       <section id="panelMonitoring" class="space-y-5">
+        <!-- PERIODE MONITORING & QC AKTIF (TAHUN & TRIWULAN) -->
+        <div class="bg-white rounded-xl p-4 border-2 border-[#1B365D]/15 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[10.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#1B365D] text-white">Periode Monitoring &amp; QC Aktif</span>
+              <span id="monCutoffBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-900">Batas Cut-Off: 15 Oktober 2026</span>
+            </div>
+            <h2 id="monPeriodHeading" class="text-sm font-bold text-[#1B365D] mt-1">Monitoring Pemasukan Dokumen &amp; QC — TW III 2026</h2>
+            <p class="text-xs text-slate-500">Pilih tahun dan triwulan di kanan untuk memisahkan pemantauan, status aliran, dan ceklis QC antar-triwulan secara otomatis.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="flex items-center gap-1.5">
+              <label for="monTahunSelect" class="text-xs font-bold text-slate-600">Tahun:</label>
+              <select id="monTahunSelect" aria-label="Pilih Tahun Monitoring QC" class="text-xs font-bold border border-slate-300 rounded-lg px-2.5 py-2 bg-white text-[#1B365D] focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+            </div>
+            <div class="inline-flex bg-slate-200/80 p-1 rounded-xl gap-1 text-xs border border-slate-300/70 shadow-inner" id="monTriwulanBtns">
+              <button data-tw="1" type="button" class="montw-btn px-3 py-1.5 rounded-lg font-bold text-slate-700 hover:bg-white/80 transition cursor-pointer">TW I</button>
+              <button data-tw="2" type="button" class="montw-btn px-3 py-1.5 rounded-lg font-bold text-slate-700 hover:bg-white/80 transition cursor-pointer">TW II</button>
+              <button data-tw="3" type="button" class="montw-btn px-3 py-1.5 rounded-lg font-bold bg-[#1B365D] text-white shadow-sm transition cursor-pointer">TW III</button>
+              <button data-tw="4" type="button" class="montw-btn px-3 py-1.5 rounded-lg font-bold text-slate-700 hover:bg-white/80 transition cursor-pointer">TW IV</button>
+            </div>
+          </div>
+        </div>
+
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
             <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Total Indikator Aktif</div>
@@ -756,6 +784,75 @@
           </div>
         </div>
       </section>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 4: KELOLA USER & HAK AKSES (KHUSUS ADMIN BPS)                     -->
+      <!-- ===================================================================== -->
+      <section id="panelUsers" class="hidden space-y-5">
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-[10.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#1B365D] text-white">Administrasi Akun (Khusus BPS)</span>
+            <h2 class="text-base font-bold text-[#1B365D] mt-1">Manajemen User &amp; Hak Akses SINTESA TUBA</h2>
+            <p class="text-xs text-slate-500">Tambah akun OPD/Bapperida/Diskominfo/BPS baru, ubah peran atau instansi, reset password, maupun hapus akun yang sudah tidak aktif.</p>
+          </div>
+          <button id="btnOpenCreateUser" type="button" class="inline-flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs px-4 py-2.5 rounded-lg shadow-sm transition cursor-pointer">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            <span>Tambah User Baru</span>
+          </button>
+        </div>
+
+        <!-- KPI RINGKASAN USER -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+            <div class="text-[11px] font-semibold uppercase text-slate-500">Total Akun Terdaftar</div>
+            <div id="kpiUserTotal" class="text-2xl font-bold text-[#1B365D] mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+            <div class="text-[11px] font-semibold uppercase text-slate-500">Admin BPS</div>
+            <div id="kpiUserBps" class="text-2xl font-bold text-indigo-700 mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+            <div class="text-[11px] font-semibold uppercase text-slate-500">Bapperida &amp; Diskominfo</div>
+            <div id="kpiUserMitra" class="text-2xl font-bold text-blue-700 mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+            <div class="text-[11px] font-semibold uppercase text-slate-500">Akun OPD Sektoral</div>
+            <div id="kpiUserOpd" class="text-2xl font-bold text-teal-700 mt-1">0</div>
+          </div>
+        </div>
+
+        <!-- FILTER & TABEL DAFTAR USER -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="userSearchInput" type="text" placeholder="Cari nama PIC, email, atau OPD..." class="text-xs border border-slate-300 rounded-lg px-3 py-2 w-60 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <select id="userRoleFilter" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2 font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <option value="">Semua Peran</option>
+                <option value="BPS">BPS (Admin)</option>
+                <option value="BAPPERIDA">BAPPERIDA</option>
+                <option value="DISKOMINFO">DISKOMINFO</option>
+                <option value="OPD">OPD</option>
+              </select>
+            </div>
+            <span id="userTableCount" class="text-[11px] text-slate-500">0 user</span>
+          </div>
+          <div class="overflow-x-auto custom-scroll">
+            <table class="min-w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-600 uppercase text-[10.5px] font-bold border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-2.5">Nama PIC / Akun</th>
+                  <th class="px-4 py-2.5">Email Login</th>
+                  <th class="px-4 py-2.5">Peran</th>
+                  <th class="px-4 py-2.5">Instansi / OPD</th>
+                  <th class="px-4 py-2.5">Dibuat</th>
+                  <th class="px-4 py-2.5 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="userTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-[11px] text-slate-500 mt-auto">
@@ -872,6 +969,52 @@
     </div>
   </div>
 
+  <!-- MODAL 3: TAMBAH / EDIT USER (KHUSUS ADMIN BPS) -->
+  <div id="userModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-[#1B365D] text-white px-5 py-3.5 flex items-center justify-between">
+        <div>
+          <h3 id="userModalTitle" class="text-sm font-bold">Tambah User Baru</h3>
+          <p id="userModalSub" class="text-[11px] text-slate-300">Akun langsung aktif dan siap digunakan untuk login.</p>
+        </div>
+        <button id="btnCloseUserModal" type="button" class="text-slate-300 hover:text-white p-1 rounded-lg cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="userForm" class="p-5 space-y-3 text-xs">
+        <input id="uEditId" type="hidden" value="" />
+        <div>
+          <label for="uNamaPic" class="block font-bold text-slate-700 mb-1">Nama PIC / Jabatan *</label>
+          <input id="uNamaPic" required type="text" placeholder="Contoh: PIC Dinas Perikanan" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <div>
+          <label for="uEmail" class="block font-bold text-slate-700 mb-1">Email Login *</label>
+          <input id="uEmail" required type="email" placeholder="contoh@tulangbawangkab.go.id" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500 disabled:bg-slate-100 disabled:text-slate-500" />
+        </div>
+        <div>
+          <label for="uPassword" class="block font-bold text-slate-700 mb-1"><span id="uPasswordLabel">Password * (min. 6 karakter)</span></label>
+          <input id="uPassword" type="password" minlength="6" placeholder="Minimal 6 karakter" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <div>
+          <label for="uRole" class="block font-bold text-slate-700 mb-1">Peran / Hak Akses *</label>
+          <select id="uRole" required class="w-full border border-slate-300 rounded-lg px-3 py-2 font-semibold text-[#1B365D] focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="OPD">OPD — Hanya Menu 2 (Raw Data &amp; Input OPD)</option>
+            <option value="BAPPERIDA">BAPPERIDA — Lihat Semua Menu &amp; Ekspor (Read-Only)</option>
+            <option value="DISKOMINFO">DISKOMINFO — Lihat Semua Menu &amp; Ekspor (Read-Only)</option>
+            <option value="BPS">BPS — Admin Penuh (Semua Menu &amp; Kelola User)</option>
+          </select>
+        </div>
+        <div id="uOpdWrap">
+          <label for="uOpdId" class="block font-bold text-slate-700 mb-1">Instansi / OPD *</label>
+          <select id="uOpdId" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+        </div>
+        <div id="userFormErr" class="hidden text-[11px] bg-red-50 border border-red-200 text-red-700 rounded-lg p-2.5"></div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button id="btnCancelUserModal" type="button" class="px-3.5 py-2 rounded-lg font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Batal</button>
+          <button id="btnSubmitUserForm" type="submit" class="px-4 py-2 rounded-lg font-bold bg-teal-600 hover:bg-teal-700 text-white shadow-sm cursor-pointer">Simpan User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- TOAST -->
   <div id="toastBox" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
     <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-400"></i>
@@ -917,6 +1060,7 @@
       tahun: new Date().getFullYear(),
       triwulan: 3,
       opdMaster: [],
+      usersList: [],
       indicators: [],
       rawEntries: [],
       pdrbQuarterly: [],
@@ -1005,6 +1149,7 @@
       // OPD -> hanya menu Raw Data & Input OPD (Monitoring QC & Output PDRB disembunyikan)
       document.getElementById("tabBtnMonitoring").classList.toggle("hidden", isOpd);
       document.getElementById("tabBtnPdrb").classList.toggle("hidden", isOpd);
+      document.getElementById("tabBtnUsers").classList.toggle("hidden", role !== "BPS");
 
       const opdName = prof.opd_master?.nama_instansi || prof.opd_id || "";
       const roleMsgs = {
@@ -1138,7 +1283,28 @@
     // =========================================================================
     // 3. TAB 1: RENDER MONITORING & QC
     // =========================================================================
+    function updateMonitoringPeriodBanner() {
+      const twRom = ["", "TW I", "TW II", "TW III", "TW IV"][state.triwulan] || `TW ${state.triwulan}`;
+      const cutoffMap = {
+        1: `15 April ${state.tahun}`,
+        2: `15 Juli ${state.tahun}`,
+        3: `15 Oktober ${state.tahun}`,
+        4: `15 Januari ${state.tahun + 1}`
+      };
+      const headEl = document.getElementById("monPeriodHeading");
+      if (headEl) headEl.textContent = `Monitoring Pemasukan Dokumen & QC — ${twRom} ${state.tahun}`;
+      const cutEl = document.getElementById("monCutoffBadge");
+      if (cutEl) cutEl.textContent = `Batas Cut-Off: ${cutoffMap[state.triwulan] || "Tanggal 15"}`;
+      document.querySelectorAll("#monTriwulanBtns .montw-btn").forEach(btn => {
+        const active = Number(btn.dataset.tw) === Number(state.triwulan);
+        btn.className = active
+          ? "montw-btn px-3 py-1.5 rounded-lg font-bold bg-[#1B365D] text-white shadow-sm transition cursor-pointer"
+          : "montw-btn px-3 py-1.5 rounded-lg font-bold text-slate-700 hover:bg-white/80 transition cursor-pointer";
+      });
+    }
+
     function renderMonitoring() {
+      updateMonitoringPeriodBanner();
       const all = state.indicators;
       const selOpd = document.getElementById("filterOpd");
       const prevOpd = selOpd.value;
@@ -1272,7 +1438,7 @@
         const tag = y === curY ? " (Tahun Berjalan)" : "";
         return `<option value="${y}" ${y === state.tahun ? "selected" : ""}>${y}${tag}</option>`;
       }).join("");
-      ["tahunInputSelect", "rawFilterTahun"].forEach(id => {
+      ["monTahunSelect", "tahunInputSelect", "rawFilterTahun"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = opts;
       });
@@ -2481,8 +2647,9 @@
     // =========================================================================
     function switchTab(tab) {
       if (state.profile?.role === "OPD" && tab !== "rawdata") tab = "rawdata";
+      if (tab === "users" && state.profile?.role !== "BPS") tab = "monitoring";
       state.activeTab = tab;
-      ["monitoring", "rawdata", "pdrb"].forEach(t => {
+      ["monitoring", "rawdata", "pdrb", "users"].forEach(t => {
         const btn = document.getElementById("tabBtn" + t.charAt(0).toUpperCase() + t.slice(1));
         const pnl = document.getElementById("panel" + t.charAt(0).toUpperCase() + t.slice(1));
         const active = t === tab;
@@ -2493,6 +2660,7 @@
       if (tab === "monitoring") renderMonitoring();
       if (tab === "rawdata") renderRawData();
       if (tab === "pdrb") renderPdrb();
+      if (tab === "users") loadAndRenderUsers();
     }
 
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
@@ -2525,6 +2693,184 @@
     document.getElementById("tabBtnMonitoring").addEventListener("click", () => switchTab("monitoring"));
     document.getElementById("tabBtnRawdata").addEventListener("click", () => switchTab("rawdata"));
     document.getElementById("tabBtnPdrb").addEventListener("click", () => switchTab("pdrb"));
+    document.getElementById("tabBtnUsers").addEventListener("click", () => switchTab("users"));
+
+    // =========================================================================
+    // 6B. TAB 4: KELOLA USER (KHUSUS ADMIN BPS — CREATE / EDIT / DELETE VIA RPC)
+    // =========================================================================
+    async function loadAndRenderUsers() {
+      if (state.profile?.role !== "BPS") return;
+      const { data, error } = await sb
+        .from("users_profiles")
+        .select("id, email, nama_pic, role, opd_id, created_at, opd_master(nama_instansi)")
+        .order("created_at", { ascending: false });
+      if (error) { showToast("Gagal memuat daftar user: " + error.message); return; }
+      state.usersList = data || [];
+      renderUsersTable();
+    }
+
+    function renderUsersTable() {
+      const all = state.usersList || [];
+      document.getElementById("kpiUserTotal").textContent = all.length;
+      document.getElementById("kpiUserBps").textContent = all.filter(u => u.role === "BPS").length;
+      document.getElementById("kpiUserMitra").textContent = all.filter(u => u.role === "BAPPERIDA" || u.role === "DISKOMINFO").length;
+      document.getElementById("kpiUserOpd").textContent = all.filter(u => u.role === "OPD").length;
+
+      const q = (document.getElementById("userSearchInput")?.value || "").trim().toLowerCase();
+      const rf = document.getElementById("userRoleFilter")?.value || "";
+      const filtered = all.filter(u => {
+        if (rf && u.role !== rf) return false;
+        const opdNama = u.opd_master?.nama_instansi || u.opd_id || "";
+        if (q && !(u.nama_pic + " " + u.email + " " + opdNama + " " + u.role).toLowerCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById("userTableCount").textContent = `Menampilkan ${filtered.length} dari ${all.length} akun`;
+
+      const roleBadge = (r) => {
+        if (r === "BPS") return '<span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[#1B365D] text-white">BPS (Admin)</span>';
+        if (r === "BAPPERIDA") return '<span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-indigo-100 text-indigo-800">BAPPERIDA</span>';
+        if (r === "DISKOMINFO") return '<span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-blue-100 text-blue-800">DISKOMINFO</span>';
+        return '<span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-teal-100 text-teal-800">OPD</span>';
+      };
+
+      const tbody = document.getElementById("userTableBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">Tidak ada user yang sesuai filter.</td></tr>';
+      } else {
+        tbody.innerHTML = filtered.map(u => {
+          const isSelf = u.id === state.user?.id;
+          const opdNama = u.opd_master?.nama_instansi || (u.opd_id || "-");
+          const dt = u.created_at ? new Date(u.created_at).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) : "-";
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-2.5 font-semibold text-slate-800">
+                ${u.nama_pic || "-"}
+                ${isSelf ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Anda</span>' : ""}
+              </td>
+              <td class="px-4 py-2.5 text-slate-600">${u.email}</td>
+              <td class="px-4 py-2.5">${roleBadge(u.role)}</td>
+              <td class="px-4 py-2.5 text-slate-600">${u.role === "OPD" ? opdNama : '<span class="text-slate-400">Lintas OPD / Kab.</span>'}</td>
+              <td class="px-4 py-2.5 text-slate-500 whitespace-nowrap">${dt}</td>
+              <td class="px-4 py-2.5 text-right whitespace-nowrap space-x-1">
+                <button type="button" data-edit-uid="${u.id}" class="btn-edit-user px-2.5 py-1 rounded-md border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-[11px] cursor-pointer">Edit</button>
+                <button type="button" data-del-uid="${u.id}" data-del-email="${u.email}" ${isSelf ? "disabled" : ""} class="btn-del-user px-2.5 py-1 rounded-md border border-red-200 bg-red-50 hover:bg-red-100 disabled:opacity-35 text-red-700 font-semibold text-[11px] cursor-pointer">Hapus</button>
+              </td>
+            </tr>`;
+        }).join("");
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openUserModal(editUser = null) {
+      const opdSel = document.getElementById("uOpdId");
+      opdSel.innerHTML = '<option value="">-- Pilih Instansi / OPD --</option>' +
+        (state.opdMaster || []).map(o => `<option value="${o.id}">${o.nama_instansi}</option>`).join("");
+      const errBox = document.getElementById("userFormErr");
+      errBox.classList.add("hidden");
+      errBox.textContent = "";
+
+      if (editUser) {
+        document.getElementById("userModalTitle").textContent = "Edit User";
+        document.getElementById("userModalSub").textContent = `Ubah profil, peran, instansi, atau reset password untuk ${editUser.email}.`;
+        document.getElementById("uEditId").value = editUser.id;
+        document.getElementById("uNamaPic").value = editUser.nama_pic || "";
+        document.getElementById("uEmail").value = editUser.email || "";
+        document.getElementById("uEmail").disabled = true;
+        document.getElementById("uPassword").value = "";
+        document.getElementById("uPassword").required = false;
+        document.getElementById("uPasswordLabel").textContent = "Reset Password (opsional, kosongkan jika tidak diubah)";
+        document.getElementById("uRole").value = editUser.role || "OPD";
+        document.getElementById("uOpdId").value = editUser.opd_id || "";
+      } else {
+        document.getElementById("userModalTitle").textContent = "Tambah User Baru";
+        document.getElementById("userModalSub").textContent = "Akun baru langsung aktif dan siap login ke SINTESA TUBA.";
+        document.getElementById("uEditId").value = "";
+        document.getElementById("uNamaPic").value = "";
+        document.getElementById("uEmail").value = "";
+        document.getElementById("uEmail").disabled = false;
+        document.getElementById("uPassword").value = "";
+        document.getElementById("uPassword").required = true;
+        document.getElementById("uPasswordLabel").textContent = "Password Awal * (min. 6 karakter)";
+        document.getElementById("uRole").value = "OPD";
+        document.getElementById("uOpdId").value = "";
+      }
+      toggleUserOpdField();
+      document.getElementById("userModal").classList.remove("hidden");
+    }
+
+    function toggleUserOpdField() {
+      const isOpd = document.getElementById("uRole").value === "OPD";
+      document.getElementById("uOpdWrap").classList.toggle("hidden", !isOpd);
+      document.getElementById("uOpdId").required = isOpd;
+    }
+
+    document.getElementById("uRole").addEventListener("change", toggleUserOpdField);
+    document.getElementById("btnOpenCreateUser").addEventListener("click", () => openUserModal(null));
+    document.getElementById("btnCloseUserModal").addEventListener("click", () => document.getElementById("userModal").classList.add("hidden"));
+    document.getElementById("btnCancelUserModal").addEventListener("click", () => document.getElementById("userModal").classList.add("hidden"));
+    document.getElementById("userSearchInput").addEventListener("input", renderUsersTable);
+    document.getElementById("userRoleFilter").addEventListener("change", renderUsersTable);
+
+    document.getElementById("userTableBody").addEventListener("click", async (e) => {
+      const editBtn = e.target.closest(".btn-edit-user");
+      if (editBtn) {
+        const u = state.usersList.find(x => x.id === editBtn.dataset.editUid);
+        if (u) openUserModal(u);
+        return;
+      }
+      const delBtn = e.target.closest(".btn-del-user");
+      if (delBtn && !delBtn.disabled) {
+        const uid = delBtn.dataset.delUid;
+        const email = delBtn.dataset.delEmail;
+        if (!confirm(`Hapus permanen akun "${email}"? User tersebut tidak akan bisa login lagi.`)) return;
+        const { error } = await sb.rpc("admin_delete_user", { p_user_id: uid });
+        if (error) {
+          showToast("Gagal hapus user: " + error.message);
+          return;
+        }
+        await loadAndRenderUsers();
+        showToast(`Akun ${email} berhasil dihapus.`);
+      }
+    });
+
+    document.getElementById("userForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById("userFormErr");
+      errBox.classList.add("hidden");
+      const editId = document.getElementById("uEditId").value.trim();
+      const nama = document.getElementById("uNamaPic").value.trim();
+      const email = document.getElementById("uEmail").value.trim();
+      const pwd = document.getElementById("uPassword").value;
+      const role = document.getElementById("uRole").value;
+      const opdId = role === "OPD" ? document.getElementById("uOpdId").value : null;
+
+      let res;
+      if (editId) {
+        res = await sb.rpc("admin_update_user", {
+          p_user_id: editId,
+          p_nama_pic: nama,
+          p_role: role,
+          p_opd_id: opdId,
+          p_new_password: pwd || null
+        });
+      } else {
+        res = await sb.rpc("admin_create_user", {
+          p_email: email,
+          p_password: pwd,
+          p_nama_pic: nama,
+          p_role: role,
+          p_opd_id: opdId
+        });
+      }
+      if (res.error) {
+        errBox.textContent = res.error.message;
+        errBox.classList.remove("hidden");
+        return;
+      }
+      document.getElementById("userModal").classList.add("hidden");
+      await loadAndRenderUsers();
+      showToast(editId ? `User "${nama}" berhasil diperbarui.` : `User baru "${email}" berhasil dibuat & siap login!`);
+    });
     document.getElementById("btnRefreshData").addEventListener("click", async () => {
       await fetchAllData();
       showToast("Data live berhasil disegarkan dari Supabase");
@@ -2571,7 +2917,8 @@
       if (!item) return;
       state.editingId = item.id;
       const isBps = state.profile?.role === "BPS";
-      document.getElementById("qcModalId").textContent = `${item.id} · Kode ${item.kode}`;
+      const twRomModal = ["", "TW I", "TW II", "TW III", "TW IV"][state.triwulan] || `TW ${state.triwulan}`;
+      document.getElementById("qcModalId").textContent = `${item.id} · Kode ${item.kode} · ${twRomModal} ${state.tahun}`;
       document.getElementById("qcModalTitle").textContent = item.nama;
       document.getElementById("qcModalOpd").textContent = item.opd;
       document.getElementById("qcModalMeta").textContent = `${item.template} · ${item.periode}`;
@@ -2615,7 +2962,16 @@
       item.checks = checks; item.status = status; item.notes = notes;
       closeQc();
       renderMonitoring();
-      showToast(`Hasil QC ${item.id} tersimpan permanen di Supabase`);
+      try {
+        await sb.from("audit_logs").insert({
+          tabel: "monitoring_qc",
+          aksi: "UPDATE_QC",
+          entitas_id: `${item.id}_${state.tahun}_TW${state.triwulan}`,
+          ringkasan: `QC ${item.id} (${state.tahun} TW ${state.triwulan}): ${status} (Skor ${checks.reduce((a, b) => a + b, 0)}/6)`,
+          actor_id: state.user.id
+        });
+      } catch (_) {}
+      showToast(`Hasil QC ${item.id} (TW ${state.triwulan} ${state.tahun}) tersimpan permanen!`);
     });
 
     // Add New Indicator Modal (BPS only)
@@ -2657,6 +3013,17 @@
       await fetchAllData();
       showToast(`Menampilkan data Tahun ${state.tahun}`);
     }
+    document.getElementById("monTahunSelect").addEventListener("change", (e) => handleYearChange(e.target.value));
+    document.getElementById("monTriwulanBtns").addEventListener("click", async (e) => {
+      const btn = e.target.closest(".montw-btn");
+      if (!btn) return;
+      const newTw = Number(btn.dataset.tw);
+      if (!newTw || newTw === state.triwulan) return;
+      state.triwulan = newTw;
+      updateMonitoringPeriodBanner();
+      await fetchAllData();
+      showToast(`Monitoring & QC beralih ke TW ${state.triwulan} ${state.tahun}`);
+    });
     document.getElementById("tahunInputSelect").addEventListener("change", (e) => handleYearChange(e.target.value));
     document.getElementById("rawFilterTahun").addEventListener("change", (e) => handleYearChange(e.target.value));
 
