@@ -690,22 +690,42 @@
             <div id="chartSectorsWrapper" class="relative h-[520px]"><canvas id="chartPdrbSectors17"></canvas></div>
           </div>
 
-          <!-- GRAFIK 4: PETA PENGARUH & SUMBER PERTUMBUHAN EKONOMI (ADHB, YoY, & SOG) -->
-          <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+          <!-- GRAFIK 4: ANALISIS HUBUNGAN DISTRIBUSI ADHB, YoY, & SOG (DESAIN V2 + ANGKA LANGSUNG) -->
+          <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm space-y-3.5">
+            <div class="space-y-2">
               <div>
-                <h3 id="titleChartSog" class="text-sm font-bold text-[#1B365D]">4. Peta Pengaruh &amp; Sumber Pertumbuhan Ekonomi (Distribusi ADHB, YoY, dan SOG)</h3>
-                <p id="subChartSog" class="text-xs text-slate-500">Posisi setiap kategori: Sumbu X = Porsi ADHB (%), Sumbu Y = Pertumbuhan YoY (%), Ukuran Gelembung &amp; Label = Sumber Pertumbuhan / SOG (% Poin)</p>
+                <h3 id="titleChartSog" class="text-sm font-bold text-[#1B365D]">4. Analisis Hubungan: Distribusi ADHB (%), Pertumbuhan (y-on-y %), &amp; Source of Growth / SOG (% Poin)</h3>
+                <p id="subChartSog" class="text-xs text-slate-500">Memvisualisasikan keterkaitan <strong>SOG = Peran Struktur &times; Laju Pertumbuhan</strong> (Sektor besar tumbuh sedang menghasilkan SOG jauh lebih besar dibanding sektor kecil tumbuh tinggi).</p>
               </div>
               <div class="inline-flex bg-slate-100 p-1 rounded-lg gap-1 text-[11px]" id="sogViewToggle">
-                <button data-sogmode="bubble" type="button" class="sogmode-btn px-2.5 py-1 rounded font-semibold bg-teal-600 text-white cursor-pointer">Peta Kuadran Pengaruh</button>
-                <button data-sogmode="combo" type="button" class="sogmode-btn px-2.5 py-1 rounded font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer">Peringkat Sumber Pertumbuhan (SOG)</button>
+                <button data-sogmode="bubble" type="button" class="sogmode-btn px-3 py-1.5 rounded-md font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer">Matriks Hubungan (Bubble)</button>
+                <button data-sogmode="combo" type="button" class="sogmode-btn px-3 py-1.5 rounded-md font-semibold bg-teal-600 text-white cursor-pointer">Komparasi 3 Metrik (17 Sektor)</button>
               </div>
             </div>
-            <div class="relative h-[400px] bg-slate-50/70 rounded-xl p-3 border border-slate-200">
-              <canvas id="chartSogRelation"></canvas>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+              <div class="lg:col-span-9 bg-slate-50/50 rounded-xl p-3 border border-slate-200 flex flex-col">
+                <div class="relative h-[400px] w-full"><canvas id="chartSogRelation"></canvas></div>
+              </div>
+              <div class="lg:col-span-3 flex flex-col gap-3">
+                <div class="bg-[#1B365D] text-white rounded-xl p-3.5 shadow-sm">
+                  <div id="sogCardTotalLbl" class="text-[10.5px] font-bold uppercase tracking-wider text-teal-300">TOTAL PERTUMBUHAN</div>
+                  <div id="sogCardTotalVal" class="text-2xl font-extrabold mt-1">-</div>
+                  <p id="sogCardTotalSub" class="text-[11px] text-slate-300 mt-1 leading-snug">Akumulasi Source of Growth (SOG) seluruh kategori.</p>
+                </div>
+                <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-1.5">
+                  <div id="sogCardTop3Title" class="text-[10.5px] font-bold uppercase tracking-wider text-emerald-800">TOP 3 MOTOR SOG</div>
+                  <div id="sogCardTop3List" class="space-y-1 text-[11px] text-slate-700"></div>
+                </div>
+                <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-1.5">
+                  <div class="text-[10.5px] font-bold uppercase tracking-wider text-amber-800">AKSELERATOR CEPAT (YOY TERTINGGI)</div>
+                  <div id="sogCardFastList" class="space-y-1 text-[11px] text-slate-700"></div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-600 leading-relaxed">
+                  <strong>Cara Baca Grafik:</strong> Batang biru = <em>Distribusi ADHB (%)</em>, batang hijau = <em>Pertumbuhan YoY (%)</em>, dan garis merah (sumbu kanan) = <em>SOG (% poin)</em>. Pada mode Bubble, besar gelembung mencerminkan nilai SOG.
+                </div>
+              </div>
             </div>
-            <div id="sogInsightBox" class="bg-teal-50/70 border border-teal-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-700"></div>
           </div>
 
           <!-- TABEL RINCIAN LENGKAP PDRB -->
@@ -903,7 +923,7 @@
       pdrbSectors: [],
       growthMode: "all",
       sectorSort: "share",
-      sogMode: "bubble",
+      sogMode: "combo",
       editingId: null,
       parsedExcelRows: [],
       selectedTemplate: "T2 - Pertanian",
@@ -2083,52 +2103,113 @@
       });
     }
 
+    // Custom label plugin specifically for Combo 3-Metric Chart (clear direct values without overlap)
+    const comboLabelsPlugin = {
+      id: "comboLabelsPlugin",
+      afterDatasetsDraw(chart) {
+        const { ctx, chartArea } = chart;
+        ctx.save();
+        chart.data.datasets.forEach((ds, dsIdx) => {
+          const meta = chart.getDatasetMeta(dsIdx);
+          if (meta.hidden) return;
+          const isLine = ds.type === "line";
+          ctx.font = isLine ? "700 9.5px Inter, system-ui, sans-serif" : "600 8.5px Inter, system-ui, sans-serif";
+          ctx.textAlign = "center";
+
+          meta.data.forEach((el, idx) => {
+            const raw = ds.data[idx];
+            if (raw === null || raw === undefined) return;
+            const num = Number(raw);
+            if (Number.isNaN(num)) return;
+
+            if (isLine) {
+              // Show SOG value directly above every significant point (>= 0.05 or top 8)
+              if (idx > 7 && Math.abs(num) < 0.05) return;
+              ctx.fillStyle = "#b91c1c";
+              ctx.textBaseline = "bottom";
+              const yPos = Math.max(chartArea.top + 11, el.y - 7);
+              ctx.fillText((num >= 0 ? "+" : "") + num.toFixed(2), el.x, yPos);
+            } else {
+              // Vertical bars: only draw label if bar is tall enough & value is meaningful so it stays clean
+              const barH = Math.abs(el.base - el.y);
+              if (barH < 18 || Math.abs(num) < 2.0) return;
+              ctx.fillStyle = dsIdx === 0 ? "#1B365D" : "#0f766e";
+              ctx.textBaseline = "bottom";
+              const yPos = Math.max(chartArea.top + 11, el.y - 3);
+              ctx.fillText(num.toFixed(1), el.x, yPos);
+            }
+          });
+        });
+        ctx.restore();
+      }
+    };
+
     function renderSogRelationChart() {
       const sideObj = state.pdrbData[state.pdrbSide];
       const qk = state.pdrbQuarter;
       const total = sideObj.items.find(x => x.isTotal);
       const totalYoy = Number(total?.tw[qk]?.yoy ?? 0);
+      const isPg = state.pdrbSide === "pengeluaran";
       const rows = sideObj.items.filter(x => !x.isTotal).map(x => ({
         kode: x.kode,
         nama: x.nama,
         ...(x.tw[qk] || {})
       }));
 
+      // Update toggle buttons & dynamic label ("17 Sektor" vs "5 Komponen")
       document.querySelectorAll("#sogViewToggle .sogmode-btn").forEach(btn => {
+        if (btn.dataset.sogmode === "combo") {
+          btn.textContent = isPg ? "Komparasi 3 Metrik (5 Komponen)" : "Komparasi 3 Metrik (17 Sektor)";
+        }
         const active = btn.dataset.sogmode === state.sogMode;
         btn.className = active
-          ? "sogmode-btn px-2.5 py-1 rounded font-semibold bg-teal-600 text-white cursor-pointer"
-          : "sogmode-btn px-2.5 py-1 rounded font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer";
+          ? "sogmode-btn px-3 py-1.5 rounded-md font-semibold bg-teal-600 text-white cursor-pointer"
+          : "sogmode-btn px-3 py-1.5 rounded-md font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer";
       });
 
-      // Compute Top 3 Sources of Growth for executive insight box
-      const topSog = [...rows].filter(r => r.sog_yoy !== undefined && r.sog_yoy !== null).sort((a, b) => b.sog_yoy - a.sog_yoy);
-      const top3 = topSog.slice(0, 3);
-      const sumTop3 = top3.reduce((acc, r) => acc + Number(r.sog_yoy || 0), 0);
-      const pctOfTotal = totalYoy > 0 ? ((sumTop3 / totalYoy) * 100).toFixed(1) : null;
-      const insightEl = document.getElementById("sogInsightBox");
-      if (insightEl && top3.length > 0) {
-        const top3Text = top3.map((r, i) =>
-          `<strong>#${i + 1} ${r.kode}. ${r.nama}</strong> (SOG <strong>${r.sog_yoy > 0 ? "+" : ""}${fmtNum(r.sog_yoy)}% poin</strong>; share ${fmtNum(r.distribusi)}%, YoY ${fmtPct(r.yoy)})`
-        ).join(" &bull; ");
-        insightEl.innerHTML = `<strong>Motor Pertumbuhan Utama (${TW_LABEL[qk]} ${sideObj.tahun}):</strong> ${top3Text}.${pctOfTotal ? ` Ketiganya menyumbang <strong>${pctOfTotal}%</strong> dari total pertumbuhan ekonomi (${fmtPct(totalYoy)}).` : ""}`;
-      }
+      // Populate Right Sidebar Cards dynamically
+      const pLbl = `${TW_LABEL[qk]} ${sideObj.tahun}`;
+      const sortedSog = [...rows].filter(r => r.sog_yoy !== undefined && r.sog_yoy !== null).sort((a, b) => b.sog_yoy - a.sog_yoy);
+      const sortedYoy = [...rows].filter(r => r.yoy !== undefined && r.yoy !== null).sort((a, b) => b.yoy - a.yoy);
+      const top3Sog = sortedSog.slice(0, 3);
+      const top3Yoy = sortedYoy.slice(0, 3);
+      const sumTop3 = top3Sog.reduce((acc, r) => acc + Number(r.sog_yoy || 0), 0);
+      const pctTop3 = totalYoy > 0 ? Math.round((sumTop3 / totalYoy) * 100) : 0;
+
+      document.getElementById("sogCardTotalLbl").textContent = `TOTAL PERTUMBUHAN ${pLbl.toUpperCase()}`;
+      document.getElementById("sogCardTotalVal").textContent = fmtPct(totalYoy);
+      document.getElementById("sogCardTotalSub").textContent = isPg
+        ? "Akumulasi Source of Growth (SOG) seluruh 5 komponen pengeluaran."
+        : "Akumulasi Source of Growth (SOG) seluruh 17 kategori lapangan usaha.";
+
+      document.getElementById("sogCardTop3Title").textContent = `TOP 3 MOTOR SOG (${pctTop3}% TOTAL)`;
+      document.getElementById("sogCardTop3List").innerHTML = top3Sog.map(r => `
+        <div class="flex items-center justify-between gap-2">
+          <span class="truncate"><strong>${r.kode}. ${r.nama.split(",")[0].slice(0, 18)}</strong> <span class="text-slate-500">(${fmtNum(r.distribusi)}% &middot; ${fmtPct(r.yoy)})</span></span>
+          <span class="font-bold text-emerald-700 shrink-0">${r.sog_yoy >= 0 ? "+" : ""}${fmtNum(r.sog_yoy)}%</span>
+        </div>`).join("");
+
+      document.getElementById("sogCardFastList").innerHTML = top3Yoy.map(r => `
+        <div class="flex items-center justify-between gap-2">
+          <span class="truncate"><strong>${r.kode}. ${r.nama.split(",")[0].slice(0, 18)}</strong> <span class="text-slate-500">(${fmtNum(r.distribusi)}% &middot; ${fmtPct(r.yoy)})</span></span>
+          <span class="font-bold text-amber-800 shrink-0">SOG ${r.sog_yoy !== undefined ? ((r.sog_yoy >= 0 ? "+" : "") + fmtNum(r.sog_yoy) + "%") : "-"}</span>
+        </div>`).join("");
 
       if (state.sogMode === "bubble") {
         const avgDist = rows.length > 0 ? 100 / rows.length : 5.88;
-        const topCodes = new Set(topSog.slice(0, 6).map(r => r.kode));
+        const topCodes = new Set(sortedSog.slice(0, 6).map(r => r.kode));
         const pts = rows
           .filter(s => s.distribusi !== undefined && s.yoy !== undefined)
           .map(s => {
             const sogVal = Number(s.sog_yoy || 0);
-            const rPx = Math.max(7, Math.min(30, Math.sqrt(Math.abs(sogVal)) * 16 + 5));
+            const rPx = Math.max(7, Math.min(28, Math.sqrt(Math.abs(sogVal)) * 16 + 5));
             return {
               x: Number(s.distribusi || 0),
               y: Number(s.yoy || 0),
               r: rPx,
               label: `${s.kode}. ${s.nama}`,
               shortLabel: `${s.kode} (${sogVal >= 0 ? "+" : ""}${sogVal.toFixed(2)})`,
-              forceLabel: topCodes.has(s.kode) || state.pdrbSide === "pengeluaran",
+              forceLabel: topCodes.has(s.kode) || isPg,
               sog: sogVal,
               sogCtc: Number(s.sog_ctc || 0)
             };
@@ -2138,20 +2219,10 @@
           type: "bubble",
           data: {
             datasets: [{
-              label: `${state.pdrbSide === "lapangan_usaha" ? "17 Kategori Lapangan Usaha" : "5 Komponen Pengeluaran"}`,
+              label: isPg ? "5 Komponen Pengeluaran" : "17 Kategori Lapangan Usaha",
               data: pts,
-              backgroundColor: pts.map(p => {
-                if (p.x >= avgDist && p.y >= totalYoy) return "rgba(15,118,110,0.78)";   // Motor Utama
-                if (p.x >= avgDist && p.y < totalYoy) return "rgba(217,119,6,0.75)";    // Penopang
-                if (p.x < avgDist && p.y >= totalYoy) return "rgba(37,99,235,0.70)";    // Potensial
-                return "rgba(100,116,139,0.55)";                                        // Lambat
-              }),
-              borderColor: pts.map(p => {
-                if (p.x >= avgDist && p.y >= totalYoy) return "#0f766e";
-                if (p.x >= avgDist && p.y < totalYoy) return "#b45309";
-                if (p.x < avgDist && p.y >= totalYoy) return "#1d4ed8";
-                return "#475569";
-              }),
+              backgroundColor: pts.map(p => p.sog >= 0.5 ? "rgba(15,118,110,0.75)" : p.sog >= 0 ? "rgba(37,99,235,0.68)" : "rgba(220,38,38,0.65)"),
+              borderColor: pts.map(p => p.sog >= 0.5 ? "#0f766e" : p.sog >= 0 ? "#1d4ed8" : "#b91c1c"),
               borderWidth: 1.5
             }]
           },
@@ -2161,8 +2232,8 @@
             maintainAspectRatio: false,
             layout: { padding: { top: 24, right: 20, left: 8, bottom: 6 } },
             scales: {
-              x: { grace: "10%", title: { display: true, text: "Distribusi ADHB (%) — Bobot Perekonomian" } },
-              y: { grace: "18%", title: { display: true, text: "Pertumbuhan y-on-y (%) — Kecepatan Tumbuh" } }
+              x: { grace: "10%", title: { display: true, text: "Distribusi ADHB (%)" } },
+              y: { grace: "18%", title: { display: true, text: "Pertumbuhan y-on-y (%)" } }
             },
             plugins: {
               legend: { display: false },
@@ -2172,12 +2243,7 @@
                 callbacks: {
                   label: (ctx) => {
                     const p = ctx.raw;
-                    return [
-                      p.label,
-                      `Distribusi ADHB: ${p.x.toFixed(2)}%`,
-                      `Pertumbuhan YoY: ${p.y >= 0 ? "+" : ""}${p.y.toFixed(2)}%`,
-                      `SOG y-on-y: ${p.sog >= 0 ? "+" : ""}${p.sog.toFixed(2)}% poin | SOG c-to-c: ${p.sogCtc >= 0 ? "+" : ""}${p.sogCtc.toFixed(2)}% poin`
-                    ];
+                    return `${p.label} | ADHB: ${p.x.toFixed(2)}% | YoY: ${p.y >= 0 ? "+" : ""}${p.y.toFixed(2)}% | SOG: ${p.sog >= 0 ? "+" : ""}${p.sog.toFixed(2)}% poin`;
                   }
                 }
               }
@@ -2185,30 +2251,74 @@
           }
         });
       } else {
+        // KOMPARASI 3 METRIK (DUAL-AXIS COMBO CHART: BARS ADHB & YoY ON LEFT, RED LINE SOG ON RIGHT + DIRECT LABELS)
         const sorted = [...rows].sort((a, b) => (b.sog_yoy ?? -999) - (a.sog_yoy ?? -999));
         renderChart("chartSogRelation", {
           type: "bar",
           data: {
-            labels: sorted.map(s => state.pdrbSide === "pengeluaran" ? s.nama.slice(0, 26) : `${s.kode}. ${s.nama.slice(0, 26)}`),
+            labels: sorted.map(s => isPg ? `${s.kode}. ${s.nama.slice(0, 18)}` : s.kode),
             datasets: [
-              { label: "SOG y-on-y (% Poin)", data: sorted.map(s => s.sog_yoy ?? 0), backgroundColor: "#0f766e", borderRadius: 4 },
-              { label: "SOG c-to-c (% Poin)", data: sorted.map(s => s.sog_ctc ?? 0), backgroundColor: "#d97706", borderRadius: 4 }
+              {
+                type: "bar",
+                label: "Distribusi ADHB (%)",
+                data: sorted.map(s => s.distribusi ?? null),
+                backgroundColor: "#3b4d6b",
+                borderRadius: 3,
+                yAxisID: "y",
+                order: 2
+              },
+              {
+                type: "bar",
+                label: "Pertumbuhan YoY (%)",
+                data: sorted.map(s => s.yoy ?? null),
+                backgroundColor: "#2bb5a0",
+                borderRadius: 3,
+                yAxisID: "y",
+                order: 2
+              },
+              {
+                type: "line",
+                label: "SOG (% Poin — Sumbu Kanan)",
+                data: sorted.map(s => s.sog_yoy ?? null),
+                borderColor: "#d93025",
+                backgroundColor: "#d93025",
+                borderWidth: 2.2,
+                pointRadius: 4.5,
+                pointHoverRadius: 6,
+                tension: 0.2,
+                yAxisID: "y1",
+                order: 1
+              }
             ]
           },
-          plugins: [directLabelsPlugin],
+          plugins: [comboLabelsPlugin],
           options: {
-            indexAxis: "y",
             responsive: true,
             maintainAspectRatio: false,
-            layout: { padding: { right: 44 } },
-            scales: { x: { grace: "12%", title: { display: true, text: "Sumber Pertumbuhan (% Poin)" } }, y: { ticks: { font: { size: 10.5 } } } },
+            layout: { padding: { top: 22, right: 8, left: 4 } },
+            interaction: { mode: "index", intersect: false },
+            scales: {
+              y: {
+                position: "left",
+                grace: "12%",
+                title: { display: true, text: "Distribusi ADHB & YoY (%)", font: { size: 11 } }
+              },
+              y1: {
+                position: "right",
+                grace: "18%",
+                grid: { drawOnChartArea: false },
+                title: { display: true, text: "Source of Growth / SOG (% Poin)", font: { size: 11 } }
+              }
+            },
             plugins: {
-              legend: { position: "bottom" },
-              directLabelsPlugin: {
-                enabled: true,
-                minAbs: 0.05,
-                font: "600 9.5px Inter, system-ui, sans-serif",
-                formatter: (v) => `${v > 0 ? "+" : ""}${v.toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+              legend: { position: "bottom", labels: { boxWidth: 11, font: { size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  title: (items) => {
+                    const s = sorted[items[0]?.dataIndex];
+                    return s ? `${s.kode}. ${s.nama}` : "";
+                  }
+                }
               }
             }
           }
@@ -2272,7 +2382,7 @@
 
       const sideLabel = state.pdrbSide === "lapangan_usaha" ? "17 Kategori Lapangan Usaha" : "5 Komponen Pengeluaran";
       document.getElementById("titleChartSectors").textContent = `3. Struktur (Distribusi ADHB %) dan Pertumbuhan (y-on-y %) — ${sideLabel} (${pLbl})`;
-      document.getElementById("titleChartSog").textContent = `4. Peta Pengaruh & Sumber Pertumbuhan Ekonomi — ${sideLabel} (${pLbl})`;
+      document.getElementById("titleChartSog").textContent = `4. Analisis Hubungan: Distribusi ADHB (%), Pertumbuhan (y-on-y %), & Source of Growth / SOG (% Poin) — ${pLbl}`;
       document.getElementById("titlePdrbTable").textContent = `Tabel Rincian Lengkap PDRB ${sideLabel} — ${pLbl}`;
 
       renderGrowthRatesChart();
