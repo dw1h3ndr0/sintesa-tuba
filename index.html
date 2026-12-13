@@ -2825,7 +2825,16 @@
       if (info) {
         const nama = state.profile?.nama_pic || state.user?.email || "Pengguna";
         const role = state.profile?.role || "-";
-        info.innerHTML = `Sesi aktif: <strong class="text-slate-800">${escapeHtml(nama)}</strong> <span class="text-slate-400">(${escapeHtml(role)})</span>`;
+        info.textContent = "";
+        info.append("Sesi aktif: ");
+        const strong = document.createElement("strong");
+        strong.className = "text-slate-800";
+        strong.textContent = nama;
+        info.appendChild(strong);
+        const span = document.createElement("span");
+        span.className = "text-slate-400";
+        span.textContent = ` (${role})`;
+        info.appendChild(span);
       }
       m.classList.remove("hidden");
       if (window.lucide) lucide.createIcons();
@@ -3834,24 +3843,24 @@
     // MODAL TENTANG APLIKASI (ABOUT)
     // =========================================================================
     function openAboutModal() {
-      const m = $("aboutModal");
+      const m = document.getElementById("aboutModal");
       if (!m) return;
       m.classList.remove("hidden");
       if (window.lucide) lucide.createIcons();
     }
     function closeAboutModal() {
-      const m = $("aboutModal");
+      const m = document.getElementById("aboutModal");
       if (m) m.classList.add("hidden");
     }
     ["btnOpenAbout", "btnOpenAboutLogin"].forEach(id => {
-      const el = $(id);
+      const el = document.getElementById(id);
       if (el) el.addEventListener("click", openAboutModal);
     });
     ["btnCloseAboutModal", "btnCloseAboutModalFooter"].forEach(id => {
-      const el = $(id);
+      const el = document.getElementById(id);
       if (el) el.addEventListener("click", closeAboutModal);
     });
-    const aboutModalEl = $("aboutModal");
+    const aboutModalEl = document.getElementById("aboutModal");
     if (aboutModalEl) {
       aboutModalEl.addEventListener("click", (e) => {
         if (e.target === aboutModalEl) closeAboutModal();
