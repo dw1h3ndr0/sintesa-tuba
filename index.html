@@ -68,9 +68,17 @@
         </button>
       </form>
 
-      <div class="pt-3 border-t border-slate-200 text-center text-[11px] text-slate-500 space-y-1">
+      <div class="pt-3 border-t border-slate-200 text-center text-[11px] text-slate-500 space-y-1.5">
         <div>Akses berbasis peran: <strong>BPS · Bapperida · Diskominfo · OPD</strong></div>
         <div>Hubungi Admin BPS Kabupaten Tulang Bawang untuk pembuatan akun PIC.</div>
+        <div class="pt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px]">
+          <span class="font-semibold text-slate-600">Copyright &copy; 2026 BPS Kabupaten Tulang Bawang</span>
+          <span class="text-slate-300">&middot;</span>
+          <button id="btnOpenAboutLogin" type="button" class="inline-flex items-center gap-1 font-semibold text-[#1B365D] hover:text-teal-700 hover:underline cursor-pointer">
+            <i data-lucide="info" class="w-3.5 h-3.5"></i>
+            <span>Tentang Aplikasi</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -855,8 +863,22 @@
       </section>
     </main>
 
-    <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-[11px] text-slate-500 mt-auto">
-      SINTESA TUBA Live (Jalur B · Supabase) · BPS Kabupaten Tulang Bawang, Bapperida &amp; Diskominfo · 47 Indikator Aktif (3 Kanal Data) · Cut-Off Tanggal 15
+    <footer class="bg-white border-t border-slate-200 py-3.5 px-4 text-[11px] text-slate-500 mt-auto">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div class="text-center sm:text-left">
+          <span class="font-semibold text-slate-700">Copyright &copy; 2026 BPS Kabupaten Tulang Bawang</span>
+          <span class="hidden sm:inline text-slate-300 mx-1.5">&middot;</span>
+          <span class="block sm:inline">SINTESA TUBA &mdash; Sinergi Integrasi Statistik Sektoral &amp; Satu Data (BPS, Bapperida &amp; Diskominfo)</span>
+        </div>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button id="btnOpenAbout" type="button" class="inline-flex items-center gap-1 font-semibold text-[#1B365D] hover:text-teal-700 hover:underline cursor-pointer">
+            <i data-lucide="info" class="w-3.5 h-3.5"></i>
+            <span>Tentang Aplikasi</span>
+          </button>
+          <span class="text-slate-300">&middot;</span>
+          <span class="font-mono text-[10px] text-slate-400">v2.12</span>
+        </div>
+      </div>
     </footer>
   </div>
 
@@ -1012,6 +1034,120 @@
           <button id="btnSubmitUserForm" type="submit" class="px-4 py-2 rounded-lg font-bold bg-teal-600 hover:bg-teal-700 text-white shadow-sm cursor-pointer">Simpan User</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: TENTANG APLIKASI -->
+  <div id="aboutModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="aboutModalTitle">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="bg-[#1B365D] text-white px-5 py-4 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-teal-500/20 border border-teal-400/30 flex items-center justify-center shrink-0">
+            <i data-lucide="layers" class="w-5 h-5 text-teal-300"></i>
+          </div>
+          <div>
+            <h3 id="aboutModalTitle" class="text-sm sm:text-base font-extrabold tracking-tight">Tentang SINTESA TUBA</h3>
+            <p class="text-[11px] text-slate-300">Sinergi Integrasi Statistik Sektoral &amp; Satu Data Kabupaten Tulang Bawang</p>
+          </div>
+        </div>
+        <button id="btnCloseAboutModal" type="button" aria-label="Tutup" class="text-slate-300 hover:text-white p-1 rounded-lg hover:bg-white/10 transition cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-xs text-slate-600 leading-relaxed">
+        <p class="text-slate-700">
+          <strong>SINTESA TUBA</strong> adalah platform terpadu yang dikembangkan oleh <strong>Badan Pusat Statistik (BPS) Kabupaten Tulang Bawang</strong> bersinergi dengan <strong>Bapperida</strong> dan <strong>Diskominfo Kabupaten Tulang Bawang</strong>. Aplikasi ini mengintegrasikan pelaporan data statistik sektoral dari <strong>18 Organisasi Perangkat Daerah (OPD)</strong>, memperkuat penjaminan kualitas (<em>Quality Control</em>) data triwulanan, serta menyelaraskan indikator sektoral daerah dengan penghitungan <strong>PDRB Triwulanan</strong> guna mendukung <strong>Satu Data Indonesia (SDI)</strong> dan <strong>Evaluasi Penyelenggaraan Statistik Sektoral (EPSS)</strong>.
+        </p>
+
+        <div>
+          <h4 class="text-[11px] font-bold uppercase tracking-wider text-[#1B365D] mb-2">Empat Modul Utama</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1">
+              <div class="font-bold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="clipboard-check" class="w-3.5 h-3.5 text-teal-600"></i>
+                <span>1. Monitoring &amp; QC Dokumen</span>
+              </div>
+              <p class="text-[11px] text-slate-600">Pemantauan kepatuhan penyampaian data 47 indikator lintas OPD per tahun &amp; triwulan (cut-off tanggal 15 bulan berikutnya) beserta validasi kualitas bersama BPS, Bapperida, dan Diskominfo.</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1">
+              <div class="font-bold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="database" class="w-3.5 h-3.5 text-teal-600"></i>
+                <span>2. Raw Data &amp; Input OPD</span>
+              </div>
+              <p class="text-[11px] text-slate-600">Entri data komoditas, harga produsen per triwulan, dan catatan fenomena ekonomi melalui Tabel Entri Massal maupun unggah/unduh Template Excel standar TPPED lintas tahun.</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1">
+              <div class="font-bold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-teal-600"></i>
+                <span>3. Output PDRB &amp; Komparasi</span>
+              </div>
+              <p class="text-[11px] text-slate-600">Analisis PDRB Triwulanan menurut Lapangan Usaha (17 Kategori) dan Pengeluaran (5 Komponen) lengkap dengan ADHB, ADHK, pertumbuhan (q-to-q, y-on-y, c-to-c), <em>Source of Growth</em> (SOG), serta komparasi langsung terhadap data OPD.</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1">
+              <div class="font-bold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="users" class="w-3.5 h-3.5 text-teal-600"></i>
+                <span>4. Kelola User (Khusus BPS)</span>
+              </div>
+              <p class="text-[11px] text-slate-600">Pengelolaan akun PIC lintas instansi dengan hak akses berbasis peran (<em>Role-Based Access Control</em>) dan pencatatan jejak audit (<em>audit log</em>) otomatis.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-teal-200/80 bg-teal-50/50 p-3 space-y-1">
+          <div class="font-bold text-[#1B365D] flex items-center gap-1.5 text-[11px]">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-teal-600"></i>
+            <span>Tata Kelola &amp; Keamanan Data</span>
+          </div>
+          <p class="text-[11px] text-slate-600">
+            Setiap pembaruan data triwulanan menggunakan mekanisme <em>upsert</em> per periode sehingga revisi angka pada triwulan berjalan tidak menimpa data tahun atau triwulan lainnya. Akses sistem dilindungi autentikasi terpusat dan pemisahan kewenangan antarperan (<strong>BPS</strong>, <strong>Bapperida</strong>, <strong>Diskominfo</strong>, dan <strong>OPD</strong>).
+          </p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-[11px]">
+          <div>
+            <div class="font-bold text-slate-800">Badan Pusat Statistik (BPS) Kabupaten Tulang Bawang</div>
+            <div class="text-slate-500">Sinergi bersama Bapperida &amp; Diskominfo Kabupaten Tulang Bawang</div>
+          </div>
+          <div class="sm:text-right shrink-0">
+            <span class="inline-block font-mono text-[10px] font-bold bg-[#1B365D] text-white px-2 py-0.5 rounded-md">Versi 2.12</span>
+            <div class="text-[10px] text-slate-500 mt-0.5">Copyright &copy; 2026 BPS Kabupaten Tulang Bawang</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end shrink-0">
+        <button id="btnCloseAboutModalFooter" type="button" class="px-4 py-2 rounded-lg text-xs font-bold bg-[#1B365D] hover:bg-teal-700 text-white transition cursor-pointer">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: KONFIRMASI KELUAR APLIKASI -->
+  <div id="logoutModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="logoutModalTitle">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 pt-5 pb-4 text-center space-y-3">
+        <div class="mx-auto w-12 h-12 rounded-2xl bg-red-50 border border-red-200 flex items-center justify-center">
+          <i data-lucide="log-out" class="w-6 h-6 text-red-600"></i>
+        </div>
+        <div class="space-y-1">
+          <h3 id="logoutModalTitle" class="text-base font-extrabold text-slate-800">Keluar dari SINTESA TUBA?</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Pastikan seluruh perubahan data atau catatan QC Anda sudah tersimpan sebelum mengakhiri sesi.
+          </p>
+        </div>
+        <div id="logoutUserInfo" class="text-[11px] bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-600"></div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+        <button id="btnCancelLogout" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70 transition cursor-pointer">
+          Batal
+        </button>
+        <button id="btnConfirmLogout" type="button" class="px-4 py-2 rounded-lg text-xs font-bold bg-red-600 hover:bg-red-700 text-white shadow-sm inline-flex items-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span>Ya, Keluar</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -2682,12 +2818,47 @@
       await loadUserProfileAndApp(data.user);
     });
 
-    document.getElementById("btnLogout").addEventListener("click", async () => {
-      if (sb) await sb.auth.signOut();
-      state.user = null;
-      state.profile = null;
-      document.getElementById("appShell").classList.add("hidden");
-      document.getElementById("loginScreen").classList.remove("hidden");
+    function openLogoutModal() {
+      const m = document.getElementById("logoutModal");
+      if (!m) return;
+      const info = document.getElementById("logoutUserInfo");
+      if (info) {
+        const nama = state.profile?.nama_pic || state.user?.email || "Pengguna";
+        const role = state.profile?.role || "-";
+        info.innerHTML = `Sesi aktif: <strong class="text-slate-800">${escapeHtml(nama)}</strong> <span class="text-slate-400">(${escapeHtml(role)})</span>`;
+      }
+      m.classList.remove("hidden");
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeLogoutModal() {
+      const m = document.getElementById("logoutModal");
+      if (m) m.classList.add("hidden");
+    }
+    document.getElementById("btnLogout").addEventListener("click", openLogoutModal);
+    document.getElementById("btnCancelLogout").addEventListener("click", closeLogoutModal);
+    document.getElementById("logoutModal").addEventListener("click", (e) => {
+      if (e.target.id === "logoutModal") closeLogoutModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      const lm = document.getElementById("logoutModal");
+      if (e.key === "Escape" && lm && !lm.classList.contains("hidden")) closeLogoutModal();
+    });
+    document.getElementById("btnConfirmLogout").addEventListener("click", async () => {
+      const btn = document.getElementById("btnConfirmLogout");
+      btn.disabled = true;
+      btn.innerHTML = '<span>Keluar...</span>';
+      try {
+        if (sb) await sb.auth.signOut();
+      } finally {
+        state.user = null;
+        state.profile = null;
+        closeLogoutModal();
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="log-out" class="w-3.5 h-3.5"></i><span>Ya, Keluar</span>';
+        document.getElementById("appShell").classList.add("hidden");
+        document.getElementById("loginScreen").classList.remove("hidden");
+        if (window.lucide) lucide.createIcons();
+      }
     });
 
     document.getElementById("tabBtnMonitoring").addEventListener("click", () => switchTab("monitoring"));
@@ -3657,6 +3828,39 @@
         : `Laporan_Monitoring_QC_SINTESA_TUBA_${state.tahun}_TW${state.triwulan}.pdf`;
       doc.save(fname);
       showToast(`Berhasil mengunduh PDF: ${fname}`);
+    });
+
+    // =========================================================================
+    // MODAL TENTANG APLIKASI (ABOUT)
+    // =========================================================================
+    function openAboutModal() {
+      const m = $("aboutModal");
+      if (!m) return;
+      m.classList.remove("hidden");
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeAboutModal() {
+      const m = $("aboutModal");
+      if (m) m.classList.add("hidden");
+    }
+    ["btnOpenAbout", "btnOpenAboutLogin"].forEach(id => {
+      const el = $(id);
+      if (el) el.addEventListener("click", openAboutModal);
+    });
+    ["btnCloseAboutModal", "btnCloseAboutModalFooter"].forEach(id => {
+      const el = $(id);
+      if (el) el.addEventListener("click", closeAboutModal);
+    });
+    const aboutModalEl = $("aboutModal");
+    if (aboutModalEl) {
+      aboutModalEl.addEventListener("click", (e) => {
+        if (e.target === aboutModalEl) closeAboutModal();
+      });
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && aboutModalEl && !aboutModalEl.classList.contains("hidden")) {
+        closeAboutModal();
+      }
     });
 
     // Check existing session on load
